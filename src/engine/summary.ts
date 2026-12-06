@@ -1,0 +1,113 @@
+import { BAND_WORDS } from "./outcome.ts";
+import type { Lookalike } from "./match.ts";
+import { BANDS, type Band } from "./types.ts";
+
+/** Fewer lookalikes than this and we say so instead of giving a number. */
+export const MIN_LOOKALIKES = 20;
+/** Below this many, or when matches are far apart, confidence is low. */
+export const GOOD_LOOKALIKES = 50;
+/** Median distance above which the matches are only loosely similar. */
+export const LOOSE_DISTANCE = 2.5;
+
+export type Confidence = "none" | "low" | "good";
+
+export interface BandShare {
+  band: Band;
+  count: number;
+  share: number; // 0..1
+}
+
+export interface Summary {
+  confidence: Confidence;
+  count: number;
+  checkpointH: number;
+  horizonH: number; // median wait between checkpoint and outcome
+  bands: BandShare[];
+  headline: string;
+  detail: string;
+  examples: Lookalike[];
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+export function agePhrase(h: number): string {
+  if (h < 2) return "1 hour";
+  if (h < 48) return `${Math.round(h)} hours`;
+  return `${Math.round(h / 24)} days`;
+}
+
+export function horizonPhrase(h: number): string {
+  if (h < 36) return "a day";
+  if (h < 156) return `${Math.round(h / 24)} days`;
+  if (h < 240) return "a week";
+  return `${Math.round(h / 24)} days`;
+}
+
+function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const n = s.length;
+  if (n === 0) return 0;
+  return n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2;
+}
+
+/** Three real lookalikes to show: the closest of the most common outcome, the closest best outcome, and one more. */
+function pickExamples(list: Lookalike[], top: Band): Lookalike[] {
+  const picks: Lookalike[] = [];
+  const add = (l: Lookalike | undefined) => {
+    if (l && !picks.includes(l)) picks.push(l);
+  };
+  add(list.find((l) => l.precedent.band === top));
+  add(list.find((l) => l.precedent.band === "moon") ?? list.find((l) => l.precedent.band === "doubled"));
+  add(list.find((l) => l.precedent.band !== top && !picks.includes(l)));
+  for (const l of list) if (picks.length < 3) add(l);
+  return picks;
+}
+
+/**
+ * Turn lookalikes into the verdict a newcomer reads. It reports what happened to similar
+ * tokens; it never tells anyone to buy or sell.
+ */
+export function summarize(list: Lookalike[], checkpointH: number): Summary {
+  const count = list.length;
+  const horizonH = median(list.map((l) => l.precedent.horizonH));
+  const bands: BandShare[] = BANDS.map((band) => {
+    const c = list.filter((l) => l.precedent.band === band).length;
+    return { band, count: c, share: count ? c / count : 0 };
+  });
+
+  if (count < MIN_LOOKALIKES) {
+    return {
+      confidence: "none",
+      count,
+      checkpointH,
+      horizonH,
+      bands,
+      headline: "Not enough lookalikes yet",
+      detail: `We have only ${count} past token${count === 1 ? "" : "s"} like this at ${agePhrase(checkpointH)} old. That is too few to say what usually happens, so we will not guess.`,
+      examples: list.slice(0, 3),
+    };
+  }
+
+  const top = [...bands].sort((a, b) => b.count - a.count || BANDS.indexOf(a.band) - BANDS.indexOf(b.band))[0]!;
+  const moon = bands.find((b) => b.band === "moon")!;
+  const loose = median(list.map((l) => l.distance)) > LOOSE_DISTANCE;
+  const confidence: Confidence = count < GOOD_LOOKALIKES || loose ? "low" : "good";
+
+  const headline = `${pct(top.share)} ${BAND_WORDS[top.band].split(" (")[0]}`;
+  const moonLine =
+    moon.count === 0
+      ? "None went up 5 times or more."
+      : `${moon.count} of ${count} went up 5 times or more.`;
+  const detail = `Of ${count} Solana tokens that looked like this at ${agePhrase(checkpointH)} old, ${pct(top.share)} ${BAND_WORDS[top.band]} within ${horizonPhrase(horizonH)}. ${moonLine}`;
+
+  return {
+    confidence,
+    count,
+    checkpointH,
+    horizonH,
+    bands,
+    headline,
+    detail,
+    examples: pickExamples(list, top.band),
+  };
+}
