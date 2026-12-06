@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { handlePrecedent, mainPool, type Deps } from "./precedent.ts";
-import { buildCorpus, corpusStats } from "../engine/corpus.ts";
 import { CoinGeckoError } from "../coingecko/client.ts";
 import type { Precedent } from "../engine/types.ts";
 
@@ -18,7 +17,7 @@ function corpusAt(cp: number, n: number): Precedent[] {
     pool: `past${i}`,
     name: `PAST${i} / SOL`,
     checkpointH: cp,
-    features: { logLiquidity: 3 + (i % 5) / 10, turnover: 0.1, buyShare: 0.5, logTraders: 1, priceMove: 0, fdvToLiquidity: 0.4 },
+    features: { logValue: 3 + (i % 5) / 10, priceMove: 0, drawdown: 0, logVolume: 2, activeShare: 0.5, recentShare: 0.2 },
     change: i % 10 === 0 ? 6 : -0.97,
     band: i % 10 === 0 ? "moon" : "wiped",
     horizonH: 160,
@@ -30,6 +29,7 @@ function deps(over: Partial<Deps> = {}): Deps {
     tokenPools: async () => pools,
     tokenInfo: async () => fx("../checks/fixtures/info-newpump.json"),
     mintAccount: async () => fx("../checks/fixtures/mint-bonk.json"),
+    poolCandles: async () => ({ data: { attributes: { ohlcv_list: [[CREATED / 1000 - 600, 1e-6, 2e-6, 1e-6, 1.5e-6, 500], [CREATED / 1000 + 300, 1.5e-6, 2e-6, 1e-6, 1.2e-6, 900]] } } }),
     corpus: () => corpusAt(1, 60),
     now: () => CREATED + 0.8 * H,
     ...over,
@@ -97,19 +97,11 @@ test("main pool ignores pools where the token is only the quote side", () => {
   assert.equal(mainPool(pools, TOKEN, CREATED + H)!.ageH, 1);
 });
 
-test("corpus is built from collector lines and skips junk", () => {
-  const snap = (observedAt: number, priceUsd: number) =>
-    JSON.stringify({
-      cp: 0,
-      s: {
-        pool: "P", token: "T", name: "P / SOL", dex: "d", createdAt: 0, observedAt, priceUsd,
-        liquidityUsd: 5000, fdvUsd: 9000, volumeH1: 1, volumeH24: 10, buysH1: 1, sellsH1: 1, tradersH24: 3,
-        priceChangeH1: 0, priceChangeH24: 0,
-      },
-    });
-  const corpus = buildCorpus([snap(H, 1), "{broken", "", snap(6 * H, 2), snap(80 * H, 0.05)]);
-  const stats = corpusStats(corpus);
-  assert.equal(stats[1], 1);
-  assert.equal(stats[6], 1);
-  assert.equal(corpus.find((p) => p.checkpointH === 1)!.band, "wiped");
+
+test("a token with no closed price bar yet gets a note, not a verdict", async () => {
+  const r = await handlePrecedent(TOKEN, deps({ poolCandles: async () => ({ data: { attributes: { ohlcv_list: [] } } }) }));
+  assert.equal(r.status, 200);
+  if (r.status !== 200) return;
+  assert.equal(r.body.verdict, null);
+  assert.match(r.body.note!, /not traded enough/);
 });

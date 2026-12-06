@@ -1,28 +1,27 @@
 import { CHECKPOINTS_H } from "./features.ts";
-import { precedentsFor } from "./outcome.ts";
-import type { PoolSnapshot, Precedent } from "./types.ts";
+import { HORIZON_H, precedentsFromHistory } from "./outcome.ts";
+import type { History, Precedent } from "./types.ts";
 
 /**
- * Build the precedent corpus from collector lines ({"cp": n, "s": PoolSnapshot}).
- * Bad lines are skipped. Pools are grouped and turned into precedents at each checkpoint.
+ * Build the precedent corpus from backfill lines (one History per line).
+ * Bad lines are skipped; if a pool appears twice, the latest read wins.
  */
-export function buildCorpus(lines: Iterable<string>): Precedent[] {
-  const byPool = new Map<string, PoolSnapshot[]>();
+export function buildCorpus(lines: Iterable<string>, horizonH = HORIZON_H): Precedent[] {
+  const latest = new Map<string, History>();
   for (const line of lines) {
     if (!line.trim()) continue;
-    let s: PoolSnapshot | undefined;
+    let h: History;
     try {
-      s = (JSON.parse(line) as { s?: PoolSnapshot }).s;
+      h = JSON.parse(line) as History;
     } catch {
       continue;
     }
-    if (!s || typeof s.pool !== "string" || !(s.priceUsd > 0)) continue;
-    const list = byPool.get(s.pool);
-    if (list) list.push(s);
-    else byPool.set(s.pool, [s]);
+    if (!h || typeof h.pool !== "string" || !Array.isArray(h.candles)) continue;
+    const prev = latest.get(h.pool);
+    if (!prev || prev.fetchedAt < h.fetchedAt) latest.set(h.pool, h);
   }
   const out: Precedent[] = [];
-  for (const snaps of byPool.values()) out.push(...precedentsFor(snaps, CHECKPOINTS_H));
+  for (const h of latest.values()) out.push(...precedentsFromHistory(h, CHECKPOINTS_H, horizonH));
   return out;
 }
 

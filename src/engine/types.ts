@@ -9,6 +9,7 @@ export interface PoolSnapshot {
   priceUsd: number;
   liquidityUsd: number;
   fdvUsd: number;
+  supply: number; // tokens in existence (FDV / price); NaN when unknown
   volumeH1: number;
   volumeH24: number;
   buysH1: number;
@@ -18,23 +19,29 @@ export interface PoolSnapshot {
   priceChangeH24: number; // percent
 }
 
-/** Numbers that describe how a pool looks at a given age. */
+/** One price bar from CoinGecko OHLCV: [startSeconds, open, high, low, close, volumeUsd]. */
+export type Candle = [number, number, number, number, number, number];
+
+/**
+ * How a token looked at a given age, computed only from its price history up to that moment.
+ * The same function runs on past tokens and on the token being checked, so they compare fairly.
+ */
 export interface Features {
-  logLiquidity: number;
-  turnover: number; // log of 24h volume per dollar of liquidity
-  buyShare: number; // 0..1 share of buys in the last hour
-  logTraders: number;
-  priceMove: number; // log ratio of price now vs 24h ago (bounded)
-  fdvToLiquidity: number; // log ratio
+  logValue: number; // log10 of the token's total value (price x supply) in USD
+  priceMove: number; // log10 of price now vs first trade
+  drawdown: number; // log10 of price now vs highest price so far (0 or below)
+  logVolume: number; // log10 of 1 + all USD traded so far
+  activeShare: number; // 0..1 share of 15-minute bars that had trades
+  recentShare: number; // 0..1 share of volume traded in the last quarter of the window
 }
 
 export const FEATURE_KEYS = [
-  "logLiquidity",
-  "turnover",
-  "buyShare",
-  "logTraders",
+  "logValue",
   "priceMove",
-  "fdvToLiquidity",
+  "drawdown",
+  "logVolume",
+  "activeShare",
+  "recentShare",
 ] as const satisfies readonly (keyof Features)[];
 
 export type Band = "wiped" | "lost" | "held" | "doubled" | "moon";
@@ -50,4 +57,16 @@ export interface Precedent {
   change: number; // fraction, e.g. -0.95 = lost 95%
   band: Band;
   horizonH: number; // hours between the checkpoint and the outcome
+}
+
+/** A past pool's full record, as stored by the backfill (data/history.jsonl). */
+export interface History {
+  pool: string;
+  token: string;
+  name: string;
+  dex: string;
+  createdAt: number; // ms
+  supply: number;
+  fetchedAt: number; // ms, when the candles were read
+  candles: Candle[]; // 15-minute bars, oldest first
 }

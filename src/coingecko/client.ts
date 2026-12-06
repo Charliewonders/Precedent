@@ -116,6 +116,11 @@ export class CoinGeckoClient {
     return this.get(`/networks/${NETWORK}/tokens/${encodeURIComponent(token)}/info`);
   }
 
+  /** 15-minute price bars for a pool, newest 1000 (about 10 days), priced in USD for the token. */
+  ohlcv(pool: string): Promise<unknown> {
+    return this.get(`/networks/${NETWORK}/pools/${encodeURIComponent(pool)}/ohlcv/minute?aggregate=15&limit=1000&currency=usd&token=base`);
+  }
+
   /** Pools that trade a token, biggest first. */
   tokenPools(token: string): Promise<unknown> {
     return this.get(`/networks/${NETWORK}/tokens/${encodeURIComponent(token)}/pools?page=1`);

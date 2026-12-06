@@ -1,13 +1,13 @@
 import { FEATURE_KEYS, type Features, type Precedent } from "./types.ts";
 
-/** How much each feature counts. Liquidity and price move separate tokens best. */
+/** How much each feature counts. Value, volume and price path separate tokens best. */
 export const WEIGHTS: Record<keyof Features, number> = {
-  logLiquidity: 1.5,
-  turnover: 1,
-  buyShare: 0.7,
-  logTraders: 1,
+  logValue: 1.5,
   priceMove: 1.2,
-  fdvToLiquidity: 0.8,
+  drawdown: 1,
+  logVolume: 1.2,
+  activeShare: 1,
+  recentShare: 0.8,
 };
 
 /** Smallest scale we allow, so one tight feature cannot dominate the distance. */

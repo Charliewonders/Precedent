@@ -5,7 +5,7 @@
 import { coinGeckoChecks, parseMint, solanaChecks, sortChecks, type Check } from "../checks/checks.ts";
 import { isAddress } from "../checks/solana.ts";
 import { ATTRIBUTION } from "../coingecko/client.ts";
-import { features, nearestCheckpoint, CHECKPOINTS_H } from "../engine/features.ts";
+import { cleanCandles, featuresAt, nearestCheckpoint, CHECKPOINTS_H } from "../engine/features.ts";
 import { findLookalikes } from "../engine/match.ts";
 import { parsePools } from "../engine/parse.ts";
 import { agePhrase, summarize, type Summary } from "../engine/summary.ts";
@@ -18,6 +18,7 @@ export interface Deps {
   tokenPools(token: string): Promise<unknown>;
   tokenInfo(token: string): Promise<unknown>;
   mintAccount(token: string): Promise<unknown>;
+  poolCandles(pool: string): Promise<unknown>;
   corpus(): readonly Precedent[];
   now(): number;
 }
@@ -106,10 +107,20 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
   } else {
     const age = main.ageH;
     if (age > MAX_AGE_H) {
-      note = `Precedent compares tokens in their first ${Math.floor(MAX_AGE_H / 24)} days, when most tokens fail. This one is ${agePhrase(age)} old, so the checks below matter more than lookalikes.`;
+      note = `Precedent compares tokens in their first ${agePhrase(MAX_AGE_H)}, when most tokens fail. This one is ${agePhrase(age)} old, so the checks below matter more than lookalikes.`;
     } else {
-      const cp = nearestCheckpoint(age);
-      const list = findLookalikes(features(pool), cp, deps.corpus(), { excludePool: pool.pool });
+      let candles: ReturnType<typeof cleanCandles> = [];
+      try {
+        candles = cleanCandles(obj(obj(obj(await deps.poolCandles(pool.pool)).data).attributes).ohlcv_list);
+      } catch {
+        // Handled below as "not enough trading yet".
+      }
+      const f = featuresAt(candles, pool.createdAt, now, pool.supply);
+      if (!f) {
+        note = "This token has not traded enough yet to compare it. Try again in a few minutes.";
+      } else {
+      const cp = nearestCheckpoint((now - pool.createdAt) / 3_600_000);
+      const list = findLookalikes(f, cp, deps.corpus(), { excludePool: pool.pool });
       const s = summarize(list, cp);
       verdict = {
         ...s,
@@ -121,6 +132,7 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
           horizonH: l.precedent.horizonH,
         })),
       };
+      }
     }
   }
 

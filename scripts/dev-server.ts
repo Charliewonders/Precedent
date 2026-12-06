@@ -1,7 +1,7 @@
 /**
  * Local API for development: GET /api/precedent?token=<mint>
  *   npm run api        then open http://localhost:8787/api/precedent?token=...
- * Reads data/snapshots.jsonl and rebuilds the corpus every 5 minutes.
+ * Reads data/history.jsonl (from npm run backfill) and rebuilds the corpus every 5 minutes.
  */
 import { createServer } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { buildCorpus, corpusStats } from "../src/engine/corpus.ts";
 import type { Precedent } from "../src/engine/types.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const FILE = join(root, "data", "snapshots.jsonl");
+const FILE = join(root, "data", "history.jsonl");
 const PORT = Number(process.env.PORT ?? 8787);
 // A separate client so the API is not stuck behind the collector's queue.
 const client = new CoinGeckoClient({ apiKey: process.env.COINGECKO_API_KEY });
@@ -41,6 +41,7 @@ createServer(async (req, res) => {
       tokenPools: (t) => client.tokenPools(t),
       tokenInfo: (t) => client.tokenInfo(t),
       mintAccount: (t) => getMintAccount(t, { url: rpcUrl }),
+      poolCandles: (p) => client.ohlcv(p),
       corpus: () => corpus,
       now: Date.now,
     });

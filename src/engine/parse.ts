@@ -53,6 +53,8 @@ export function parsePool(item: unknown, observedAt: number): PoolSnapshot | nul
   // FDV can be missing; fall back to market cap, then to liquidity so ratios stay defined.
   let fdvUsd = num(a.fdv_usd);
   if (!Number.isFinite(fdvUsd) || fdvUsd <= 0) fdvUsd = num(a.market_cap_usd);
+  // Token supply, so past prices can be turned into past values. Unknown when no FDV or cap.
+  const supply = Number.isFinite(fdvUsd) && fdvUsd > 0 ? fdvUsd / priceUsd : NaN;
   if (!Number.isFinite(fdvUsd) || fdvUsd <= 0) fdvUsd = liquidityUsd;
 
   const pct = (v: unknown) => {
@@ -70,6 +72,7 @@ export function parsePool(item: unknown, observedAt: number): PoolSnapshot | nul
     priceUsd,
     liquidityUsd,
     fdvUsd,
+    supply,
     volumeH1: count(vol.h1),
     volumeH24: count(vol.h24),
     buysH1: count(h1.buys),
