@@ -1,6 +1,6 @@
 # Precedent: Gate A (strategy, users, flows, wireframes)
 
-Status: **waiting for the owner's approval.** No visual design starts before this is approved.
+Status: **approved by the owner on 6 Dec 2026, with the recommended picks for D1 to D5.**
 Date: 6 Dec 2026. Deadline: 15 Dec 2026, 23:59 UTC (our own cut-off: 15 Dec 12:00 UTC).
 
 ## How the master brief applies here
@@ -170,7 +170,7 @@ Low fidelity, grey boxes, real copy, mobile first: `docs/wireframes.html`. Scree
 | Flows with errors, empty and success states | Pass | F1 to F5, state table |
 | Wireframes, mobile first, all key states, real copy | Pass | wireframes.html + screenshots |
 | Cognitive walkthrough and heuristic review | Pass | Tables above |
-| Owner approval | **Waiting** | |
+| Owner approval | Pass | Approved 6 Dec 2026 with picks D1-D5 |
 
 ## Decisions needed from you
 - **D1.** Pitch a business model later (for example, free checks plus paid alerts), or keep it free with no model? My pick: mention it in one line of the README, build nothing.
