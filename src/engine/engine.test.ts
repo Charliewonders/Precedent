@@ -185,3 +185,15 @@ test("ages read naturally from hours to years", () => {
 });
 
 test("bar length is 15 minutes", () => assert.equal(BAR_MS, 900_000));
+
+test("backtest: lookalikes that carry signal beat the base rate", async () => {
+  const { backtest } = await import("./backtest.ts");
+  // Tokens with high value end held; low value ends wiped. Lookalikes should learn that.
+  const mk = (i: number, hi: boolean): Precedent => prec(`p${i}`, hi ? "held" : "wiped", { logValue: hi ? 6 : 3 });
+  const train = Array.from({ length: 200 }, (_, i) => mk(i, i % 2 === 0));
+  const test = Array.from({ length: 50 }, (_, i) => mk(1000 + i, i % 2 === 0));
+  const [row] = backtest(train, test, [6]);
+  assert.equal(row!.baseRate, 0.5);
+  assert.ok(row!.skill > 0.9);
+  assert.deepEqual(backtest(train.slice(0, 5), test, [6]), []); // too little training data
+});
