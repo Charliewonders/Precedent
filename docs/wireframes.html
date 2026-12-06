@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: low-fidelity wireframes (Gate A)</title>
+<style>
+  /* Low fidelity on purpose: greys only, system font, no brand. Visual design comes at Gate B. */
+  :root { --ink:#1f1f1f; --mid:#5a5a5a; --line:#9a9a9a; --fill:#e6e6e6; --soft:#f3f3f3; --r:8px; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:#fff; }
+  .doc { max-width:1280px; margin:0 auto; padding:24px 16px 64px; }
+  .doc > h1 { font-size:28px; margin:0 0 4px; }
+  .doc > p { margin:0 0 24px; color:var(--mid); max-width:70ch; }
+  .label { font-size:13px; font-weight:700; color:var(--mid); margin:40px 0 8px; }
+  .screen { border:2px solid var(--line); border-radius:var(--r); padding:16px; background:#fff; }
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+  .logo { font-weight:700; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav a, .btn, .link { min-height:44px; display:inline-flex; align-items:center; padding:0 12px; border-radius:var(--r); color:var(--ink); text-decoration:underline; }
+  .btn { background:var(--ink); color:#fff; text-decoration:none; font-weight:700; border:0; padding:0 20px; }
+  .btn.ghost { background:#fff; color:var(--ink); border:2px solid var(--ink); }
+  h2 { font-size:28px; line-height:1.2; margin:0 0 8px; }
+  h3 { font-size:20px; margin:0 0 8px; }
+  .muted { color:var(--mid); }
+  .field { display:flex; flex-direction:column; gap:6px; margin:20px 0 12px; }
+  .input { min-height:48px; border:2px solid var(--line); border-radius:var(--r); padding:12px; color:var(--mid); overflow-wrap:anywhere; }
+  .input.err { border-color:var(--ink); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .box { background:var(--soft); border:2px dashed var(--line); border-radius:var(--r); padding:16px; }
+  .card { border:2px solid var(--ink); border-radius:var(--r); padding:16px; }
+  .big { font-size:40px; font-weight:700; line-height:1.1; margin:4px 0 8px; }
+  .bands { display:flex; height:44px; border:2px solid var(--ink); border-radius:var(--r); overflow:hidden; margin:12px 0 4px; }
+  .bands span { display:flex; align-items:center; justify-content:center; font-size:13px; border-right:2px solid #fff; }
+  .legend { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:4px 12px; font-size:13px; margin:8px 0 12px; }
+  .status { display:flex; gap:8px; align-items:flex-start; padding:10px 0; }
+  .ico { flex:0 0 28px; height:28px; border:2px solid var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; }
+  .ico.sq { border-radius:4px; }
+  .grid { display:grid; gap:16px; }
+  .three { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+  .spark { height:56px; background:var(--fill); border-radius:4px; margin:8px 0; }
+  .skel { background:var(--fill); border-radius:var(--r); }
+  footer.f { margin-top:24px; font-size:13px; color:var(--mid); display:flex; gap:16px; flex-wrap:wrap; }
+  .note { font-size:13px; color:var(--mid); }
+  .phone { max-width:420px; }
+  @media (min-width:1024px) {
+    .result { grid-template-columns: 3fr 2fr; align-items:start; }
+    .home-hero { display:grid; grid-template-columns: 1fr 1fr; gap:32px; align-items:center; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Precedent: wireframes (Gate A)</h1>
+  <p>Low fidelity: grey boxes and real copy, no brand yet. Each frame is one screen or state. Layout changes at 1024 px (two columns). Sample tokens and numbers are labeled Sample.</p>
+
+  <div class="label">1. Home (first visit)</div>
+  <section class="screen">
+    <div class="bar"><span class="logo">Precedent</span>
+      <nav><a href="#">Check a token</a><a href="#">Your wallet</a><a href="#">How it works</a></nav></div>
+    <div class="home-hero">
+      <div>
+        <h2>See how tokens like this one actually turned out</h2>
+        <p class="muted">Before you buy a new Solana token, check what happened to hundreds of tokens that looked just like it at the same age.</p>
+        <div class="field"><label><b>Paste a Solana token address</b></label>
+          <div class="input">e.g. 7xKX...q9Pf</div></div>
+        <div class="row"><button class="btn">Check token</button></div>
+        <p class="note">Try an example (Sample): <a class="link" href="#">A token 2 hours old</a> <a class="link" href="#">A token 1 day old</a> <a class="link" href="#">BONK</a></p>
+      </div>
+      <div class="box"><b>Hero area</b><br><span class="note">Gate B: the one place motion is allowed. Idea: a forecast-style card fading between three real past verdicts.</span></div>
+    </div>
+    <div class="three" style="margin-top:24px">
+      <div class="box"><b>1. Paste</b><br><span class="note">Any Solana token address</span></div>
+      <div class="box"><b>2. Compare</b><br><span class="note">We find tokens that looked the same at the same age</span></div>
+      <div class="box"><b>3. See what happened</b><br><span class="note">In plain words, with real examples</span></div>
+    </div>
+    <footer class="f"><span>Data by CoinGecko API (link)</span><span>Not financial advice</span><span>GitHub</span></footer>
+  </section>
+
+  <div class="label">2. Result, good evidence (the aha moment). URL: /t/{token}</div>
+  <section class="screen">
+    <div class="bar"><span class="logo">Precedent</span><a class="link" href="#">Check another token</a></div>
+    <div class="row" style="margin-bottom:16px"><div class="skel" style="width:48px;height:48px"></div>
+      <div><h3 style="margin:0">MIRA (Sample)</h3><span class="note">3 hours old. Money in the trading pool: $14,200. Checked just now.</span></div></div>
+    <div class="grid result">
+      <div class="grid">
+        <article class="card" aria-label="Precedent">
+          <span class="note">Tokens like this, at 3 hours old</span>
+          <div class="big">71% wiped out</div>
+          <p>Of 412 Solana tokens that looked like this at 3 hours old, 71% were wiped out (lost 90% or more, or the pool was drained) within a week. 4 went up 5 times or more.</p>
+          <div class="bands" aria-hidden="true">
+            <span style="width:71%;background:#3a3a3a;color:#fff">71%</span><span style="width:17%;background:#7a7a7a;color:#fff">17%</span><span style="width:8%;background:#b0b0b0">8%</span><span style="width:3%;background:#d0d0d0"></span><span style="width:1%;background:#eee"></span></div>
+          <div class="legend"><span>Wiped out 71%</span><span>Lost most 17%</span><span>Held 8%</span><span>Doubled 3%</span><span>5x or more 1%</span></div>
+          <div class="status"><span class="ico">&#10003;</span><span><b>Good evidence.</b> Based on 412 close lookalikes. <a href="#">How we got this number</a></span></div>
+          <details><summary class="link">Show the numbers</summary></details>
+        </article>
+        <h3>Three real lookalikes</h3>
+        <div class="three">
+          <div class="card"><b>KITE (Sample)</b><div class="spark"></div><div class="status"><span class="ico sq">&#10005;</span><span>Wiped out: down 97% in 5 days</span></div></div>
+          <div class="card"><b>ORBY (Sample)</b><div class="spark"></div><div class="status"><span class="ico sq">&#8593;</span><span>Went up 6 times in 7 days</span></div></div>
+          <div class="card"><b>PLUM (Sample)</b><div class="spark"></div><div class="status"><span class="ico sq">&#8722;</span><span>Held: down 20% in 7 days</span></div></div>
+        </div>
+      </div>
+      <aside class="grid">
+        <div class="card">
+          <h3>Checks on this token</h3>
+          <div class="status"><span class="ico">!</span><span><b>The creator holds 34% of the supply.</b> If the creator sells, the price can fall fast. <span class="note">Source: CoinGecko</span></span></div>
+          <div class="status"><span class="ico">?</span><span><b>Still on its launchpad.</b> It is 82% of the way to an open market. <span class="note">Source: CoinGecko</span></span></div>
+          <div class="status"><span class="ico">&#10003;</span><span><b>3 checks passed</b> (no new tokens can be created, no freezing, no honeypot flag). <a href="#">Show</a> <span class="note">Source: Solana</span></span></div>
+        </div>
+        <div class="box"><b>What this is not</b><br><span class="note">This shows what happened to similar tokens in the past. It is not financial advice and cannot tell you what this token will do.</span></div>
+        <div class="row"><button class="btn ghost">Copy link</button><button class="btn ghost">Share on X (Blink)</button></div>
+      </aside>
+    </div>
+    <footer class="f"><span>Data by CoinGecko API (link)</span><span>Not financial advice</span></footer>
+  </section>
+
+  <div class="pair">
+    <div>
+      <div class="label">3. Loading (same shape as the result, no layout shift)</div>
+      <section class="screen phone">
+        <button class="btn" disabled style="opacity:1;background:#5a5a5a">Checking...</button>
+        <div class="skel" style="height:24px;width:60%;margin:16px 0 8px"></div>
+        <div class="skel" style="height:48px;width:80%;margin-bottom:8px"></div>
+        <div class="skel" style="height:72px;margin-bottom:8px"></div>
+        <div class="skel" style="height:44px"></div>
+        <p class="note" role="status">After 3 seconds: "Still reading Solana and CoinGecko..."</p>
+      </section>
+    </div>
+    <div>
+      <div class="label">4. Not enough lookalikes yet</div>
+      <section class="screen phone">
+        <article class="card"><div class="status"><span class="ico">i</span><span><b>Not enough lookalikes yet.</b> We have only 12 past tokens like this at 1 hour old. That is too few to say what usually happens, so we will not guess.</span></div></article>
+        <p class="note">Checks are still shown below. "Check again later" link.</p>
+      </section>
+    </div>
+    <div>
+      <div class="label">5. Token older than 4 days</div>
+      <section class="screen phone">
+        <article class="card"><div class="status"><span class="ico">i</span><span>Precedent compares tokens in their first 4 days, when most tokens fail. BONK is about 3 years old, so the checks below matter more than lookalikes.</span></div></article>
+      </section>
+    </div>
+    <div>
+      <div class="label">6. Errors (address kept in the field)</div>
+      <section class="screen phone">
+        <div class="field"><label><b>Paste a Solana token address</b></label><div class="input err">0xabc123</div>
+          <div class="status"><span class="ico">!</span><span>That does not look like a Solana token address. It should be 32 to 44 letters and numbers.</span></div></div>
+        <div class="status"><span class="ico">!</span><span>This looks like a wallet. Paste the token's address instead.</span></div>
+        <div class="status"><span class="ico">?</span><span>CoinGecko has no Solana trading data for this token yet. Very new tokens can take a few minutes to appear. <a href="#">Try again</a></span></div>
+        <div class="status"><span class="ico">!</span><span>Part of this check could not run. Try again in a minute.</span></div>
+        <div class="status"><span class="ico">!</span><span>You are offline. Your last result is still shown.</span></div>
+      </section>
+    </div>
+    <div>
+      <div class="label">7. Your wallet (devnet, read only)</div>
+      <section class="screen phone">
+        <h3>Check every token in a wallet</h3>
+        <p class="note">Connect on Solana devnet. We only read balances. Nothing is signed.</p>
+        <button class="btn">Connect wallet</button>
+        <div class="status"><span class="ico">&#10003;</span><span>Connected: 9fQ2...k1Lm (devnet). <a href="#">Disconnect</a></span></div>
+        <div class="card" style="margin-top:8px"><b>MIRA (Sample)</b> 71% of lookalikes wiped out. <a href="#">See check</a></div>
+        <p class="note">Empty: "No tokens in this wallet on devnet yet."</p>
+      </section>
+    </div>
+    <div>
+      <div class="label">8. Blink on X (Solana Action card)</div>
+      <section class="screen phone">
+        <div class="skel" style="height:160px;display:flex;align-items:center;justify-content:center">Card image: token name + headline</div>
+        <p><b>Precedent: MIRA (Sample)</b><br>71% of tokens like this were wiped out within a week.</p>
+        <button class="btn" style="width:100%;justify-content:center">See full check</button>
+        <p class="note">No transaction. Opens /t/{token}.</p>
+      </section>
+    </div>
+    <div>
+      <div class="label">9. How it works (/method)</div>
+      <section class="screen phone">
+        <h3>How Precedent gets its numbers</h3>
+        <p class="note">Live: 6,120 past tokens with known outcomes (Sample). Backtest result. What we compare. What we cannot know. Data by CoinGecko API. Not financial advice.</p>
+      </section>
+    </div>
+    <div>
+      <div class="label">10. Not found (404)</div>
+      <section class="screen phone">
+        <h3>This page does not exist</h3>
+        <p class="note">But you can still check a token.</p>
+        <div class="input">Paste a Solana token address</div>
+        <div class="row" style="margin-top:8px"><button class="btn">Check token</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+</body>
+</html>
