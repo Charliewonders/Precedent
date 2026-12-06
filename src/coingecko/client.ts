@@ -43,7 +43,7 @@ export class CoinGeckoClient {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly now: () => number;
   private last = Number.NEGATIVE_INFINITY;
-  private queue: Promise<unknown> = Promise.resolve();
+  private queue: Promise<void> = Promise.resolve();
 
   constructor(opts: ClientOptions = {}) {
     const key = opts.apiKey?.trim();
@@ -59,19 +59,29 @@ export class CoinGeckoClient {
     this.now = opts.now ?? Date.now;
   }
 
-  /** GET a path under the on-chain base. Calls are queued so pacing holds across callers. */
+  /**
+   * GET a path under the on-chain base. Starts are spaced by the minimum gap across all callers,
+   * but requests run in parallel, so slow responses do not hold up the next call.
+   */
   get(path: string): Promise<unknown> {
-    const run = this.queue.then(() => this.send(path));
-    this.queue = run.catch(() => undefined);
-    return run;
+    return this.send(path);
+  }
+
+  /** Wait for the next free start slot. */
+  private slot(): Promise<void> {
+    const next = this.queue.then(async () => {
+      const wait = this.last + this.minGapMs - this.now();
+      if (wait > 0) await this.sleep(wait);
+      this.last = this.now();
+    });
+    this.queue = next;
+    return next;
   }
 
   private async send(path: string): Promise<unknown> {
     let attempt = 0;
     for (;;) {
-      const wait = this.last + this.minGapMs - this.now();
-      if (wait > 0) await this.sleep(wait);
-      this.last = this.now();
+      await this.slot();
 
       let status = 0;
       let retryAfterMs = 0;

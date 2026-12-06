@@ -4,6 +4,7 @@
  *   npm run backfill            list new pools (all pages CoinGecko serves, about 3 days),
  *                               then fetch price history for old-enough pools
  *   npm run backfill -- --history-only   skip the page crawl
+ *   npm run backfill -- --from 2500      start the crawl at a deeper page
  *
  * Writes data/pools.jsonl (pool list) and data/history.jsonl (one History per line).
  * Needs COINGECKO_API_KEY (Analyst plan) in .env. Safe to stop and re-run: it resumes.
@@ -57,26 +58,48 @@ function sampled(pool: string): boolean {
   return createHash("sha1").update(pool).digest().readUInt32BE(0) / 2 ** 32 < SAMPLE;
 }
 
+/** Run fn over items with n workers at a time (the client still spaces request starts). */
+async function inParallel<T>(items: readonly T[], n: number, fn: (item: T) => Promise<void>) {
+  let i = 0;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (i < items.length) await fn(items[i++]!);
+  }));
+}
+
+function arg(name: string, d: number): number {
+  const i = process.argv.indexOf(name);
+  return i >= 0 ? Number(process.argv[i + 1]) : d;
+}
+
 async function crawl() {
   let added = 0;
-  for (let page = 1; ; page++) {
-    let body: unknown;
-    try {
-      body = await client.newPools(page);
-      calls++;
-    } catch (err) {
-      log(`page ${page} failed: ${(err as Error).message}`);
-      if (page > 1) break;
-      continue;
-    }
-    const list = parsePools(body, Date.now());
-    if (list.length === 0) break;
-    const before = pools.size;
-    for (const s of list) remember(s, true);
-    added += pools.size - before;
-    if (page % 250 === 0) log(`page ${page}: ${pools.size} pools known (+${added} this run), oldest ${new Date(list[list.length - 1]!.createdAt).toISOString()}`);
+  let empty = 0;
+  let failed = 0;
+  let oldest = Date.now();
+  const BATCH = 40;
+  for (let from = arg("--from", 1); empty < 3; from += BATCH) {
+    const pages = Array.from({ length: BATCH }, (_, j) => from + j);
+    let got = 0;
+    await inParallel(pages, 8, async (page) => {
+      try {
+        const list = parsePools(await client.newPools(page), Date.now());
+        calls++;
+        got += list.length;
+        const before = pools.size;
+        for (const s of list) {
+          remember(s, true);
+          oldest = Math.min(oldest, s.createdAt);
+        }
+        added += pools.size - before;
+      } catch (err) {
+        failed++;
+        if (failed <= 5) log(`page ${page} failed: ${(err as Error).message}`);
+      }
+    });
+    empty = got === 0 ? empty + 1 : 0;
+    if ((from - 1) % 400 === 0) log(`pages to ${from + BATCH - 1}: ${pools.size} pools known (+${added}), oldest ${new Date(oldest).toISOString()}`);
   }
-  log(`crawl done: ${pools.size} pools known, ${added} new`);
+  log(`crawl done: ${pools.size} pools known, ${added} new, ${failed} pages failed, oldest ${new Date(oldest).toISOString()}`);
 }
 
 async function histories() {
@@ -108,7 +131,7 @@ async function histories() {
 
   let done = 0;
   let failed = 0;
-  for (const m of due) {
+  await inParallel(due, 8, async (m) => {
     try {
       const body = (await client.ohlcv(m.pool)) as { data?: { attributes?: { ohlcv_list?: unknown } } };
       calls++;
@@ -120,7 +143,7 @@ async function histories() {
       if (failed <= 5) log(`ohlcv ${m.pool} failed: ${(err as Error).message}`);
     }
     if ((done + failed) % 500 === 0) log(`history ${done + failed}/${due.length} (${failed} failed), API calls ${calls}`);
-  }
+  });
   log(`history done: ${done} read, ${failed} failed, API calls this run ${calls}`);
 }
 
