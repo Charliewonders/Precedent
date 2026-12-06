@@ -33,7 +33,10 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 export function agePhrase(h: number): string {
   if (h < 2) return "1 hour";
   if (h < 48) return `${Math.round(h)} hours`;
-  return `${Math.round(h / 24)} days`;
+  const days = h / 24;
+  if (days < 60) return `${Math.round(days)} days`;
+  if (days < 730) return `about ${Math.round(days / 30.4)} months`;
+  return `about ${Math.floor(days / 365.25)} years`;
 }
 
 export function horizonPhrase(h: number): string {

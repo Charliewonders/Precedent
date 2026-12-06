@@ -48,6 +48,15 @@ Every other checker says "this looks risky". Precedent gives the **base rate**: 
 | Sounds like financial advice | Descriptive wording only, plus a short "what this is not" note |
 | Rate limits (public endpoint ~30 calls/min) | Collector paces itself and backs off on 429 |
 
+## Progress
+- 6 Dec, phase 1 (e419bac): engine, CoinGecko client, collector. Collector running on the owner's Analyst key since 18:38 UTC.
+- 6 Dec, phase 2: live checks (Solana mint account: mint and freeze authority, Token-2022 permanent delegate, transfer fee, hook, pause, default frozen; CoinGecko token info: creator holding, top-10 share, honeypot, launchpad), `handlePrecedent` API with honest fallbacks, local API `npm run api`. Tested on BONK, PYUSD and a fresh pump.fun token.
+
+## Found along the way
+- Free Solana RPC blocks `getTokenLargestAccounts` (429). Holder spread comes from CoinGecko token info instead, which also gives the creator's holding.
+- Regulated stablecoins (PYUSD) rightly show mint, freeze and delegate powers. Phase 3 should add context for verified issuers so the card does not read like a scam alert.
+- Next big win: backfill. With the Analyst key, pull older new_pools pages and pool OHLCV to rebuild what happened to thousands of past launches, so verdicts have real numbers before 15 Dec.
+
 ## Decisions waiting on the owner
 - Visual identity (style page in phase 3).
 - Creating the public GitHub repo and turning on the scheduled collector.

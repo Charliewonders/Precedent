@@ -181,3 +181,12 @@ test("loose matches lower confidence", () => {
   const list = Array.from({ length: 80 }, (_, i) => ({ precedent: prec(`p${i}`, "held"), distance: 4 }));
   assert.equal(summarize(list, 24).confidence, "low");
 });
+
+test("ages read naturally from hours to years", async () => {
+  const { agePhrase } = await import("./summary.ts");
+  assert.equal(agePhrase(1), "1 hour");
+  assert.equal(agePhrase(30), "30 hours");
+  assert.equal(agePhrase(24 * 30), "30 days");
+  assert.equal(agePhrase(24 * 220), "about 7 months");
+  assert.equal(agePhrase(34354), "about 3 years");
+});

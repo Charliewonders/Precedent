@@ -111,6 +111,11 @@ export class CoinGeckoClient {
     return this.get(`/networks/${NETWORK}/pools/multi/${addresses.join(",")}`);
   }
 
+  /** Token details: holders, creator holding, honeypot flag, launchpad status. */
+  tokenInfo(token: string): Promise<unknown> {
+    return this.get(`/networks/${NETWORK}/tokens/${encodeURIComponent(token)}/info`);
+  }
+
   /** Pools that trade a token, biggest first. */
   tokenPools(token: string): Promise<unknown> {
     return this.get(`/networks/${NETWORK}/tokens/${encodeURIComponent(token)}/pools?page=1`);
