@@ -158,7 +158,7 @@ function search({ value = "", state = "default", message = "" } = {}) {
       <input class="input" id="q" name="token" autocomplete="off" spellcheck="false" placeholder="Paste a token address"
         value="${esc(value)}" ${invalid ? 'aria-invalid="true" aria-describedby="q-msg"' : ""} ${state === "disabled" ? "disabled" : ""}>
       <button class="button" type="submit" ${busy ? 'aria-busy="true" aria-disabled="true"' : ""} ${state === "disabled" ? "disabled" : ""}>
-        ${icon(busy ? "loading" : "search")}${busy ? "Checking" : "Check token"}
+        ${icon(busy ? "loading" : "search")}${busy ? "Forecasting" : "Get the forecast"}
       </button>
     </div>
     ${message ? `<p class="field-msg" id="q-msg" data-level="${invalid ? "danger" : "info"}">${icon(invalid ? "danger" : "info")}<span>${esc(message)}</span></p>` : ""}
@@ -403,3 +403,51 @@ function heroGrid(hundred) {
 const sortWorstFirstBand = (xs) => [...xs].sort((a, b) => ORDER.indexOf(a.band) - ORDER.indexOf(b.band));
 
 Object.assign(window.UI, { fate, hourPath, tokenGrid, forecastV2, wireForecast, heroGrid, stateAt });
+
+// ---------- Human touch: hand-drawn "how it works" and a loading state from the product's own world ----------
+
+/** A hand-drawn arrow (deliberately a little uneven). Horizontal on wide screens, turns downward on phones via CSS. */
+const handArrow = () =>
+  `<svg class="hand-arrow" viewBox="0 0 96 40" aria-hidden="true"><path d="M3 22c14-9 29-13 45-11 13 1.6 24 6 38 13" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/><path d="M76 15.5l11 9-13.5 3.2" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const miniGrid = (states, label) =>
+  `<div class="mini-grid" role="img" aria-label="${esc(label)}">${states.map((s) => `<span>${stateSvg(s)}</span>`).join("")}</div>`;
+
+/** How it works, drawn with Elsa's real 60 lookalikes: one token, its lookalikes then, the same tokens 2 days later. */
+function howDiagram(items) {
+  const sorted = sortWorstFirst(items);
+  const then = sorted.map(() => "held");
+  const later = sorted.map((i) => i.band);
+  const wiped = later.filter((b) => b === "wiped").length;
+  return `<div class="how-diagram">
+    <figure class="how-step">
+      <div class="how-art"><svg class="one-token" viewBox="0 0 120 80" aria-hidden="true"><circle cx="30" cy="40" r="22" fill="none" stroke="var(--held)" stroke-width="7"/><path d="M58 30c10-8 22-11 34-9" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><text x="62" y="58" font-size="15" fill="var(--ink)" style="font-stretch:88%">1 hour old</text></svg></div>
+      <figcaption><span class="t-strong">You paste a new token.</span> We read its first hours from CoinGecko: price moves, trading, how much is in its pool.</figcaption>
+    </figure>
+    ${handArrow()}
+    <figure class="how-step">
+      <div class="how-art">${miniGrid(then, "60 past tokens, as they looked at 1 hour old")}</div>
+      <figcaption><span class="t-strong">We find its 60 closest lookalikes</span> among 24,207 past Solana tokens, at the same age. Back then, all of them looked fine.</figcaption>
+    </figure>
+    ${handArrow()}
+    <figure class="how-step">
+      <div class="how-art">${miniGrid(later, `The same 60 tokens 2 days later: ${wiped} wiped out`)}</div>
+      <figcaption><span class="t-strong">We show what happened to them.</span> Here, for Elsa: ${wiped} of 60 were wiped out within 2 days. With fewer than 20 lookalikes, we will not guess.</figcaption>
+    </figure>
+  </div>`;
+}
+
+/** Loading: the 60 places waiting to be filled, instead of grey bars. */
+function loadingForecast() {
+  return `<section class="forecast forecast-v2 is-loading" aria-labelledby="ld-h">
+    <div class="stack" style="gap:var(--s-2)">
+      <h2 id="ld-h" class="t-small">Forecast for the next 2 days</h2>
+      <p class="t-forecast" style="color:var(--line)" aria-hidden="true">--%</p>
+      <p class="t-body" role="status">Looking through 24,207 past Solana tokens for the 60 that looked most like this one. This takes about 5 seconds.</p>
+    </div>
+    <div class="forecast-grid"><div class="token-grid" aria-hidden="true">${Array.from({ length: 60 }, () =>
+      `<span class="mark tok"><svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2.5 2.5"/></svg></span>`).join("")}</div></div>
+  </section>`;
+}
+
+Object.assign(window.UI, { howDiagram, loadingForecast });

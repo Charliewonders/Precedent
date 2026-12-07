@@ -27,7 +27,7 @@
 <script>
   const U = window.UI, S = window.SAMPLE, v = S.result.verdict;
   const sw = (name, hex, ratio) => `<div class="swatch"><div class="chip" style="background:var(--${name})"></div><p class="t-strong">${name}</p><p class="t-small">${hex}${ratio ? `<br>${ratio}` : ""}</p></div>`;
-  const btn = (cls, label, extra = "") => `<div class="demo"><button class="button ${cls}" type="button" ${extra}>${U.icon("search")}Check token</button><p class="t-small">${label}</p></div>`;
+  const btn = (cls, label, extra = "") => `<div class="demo"><button class="button ${cls}" type="button" ${extra}>${U.icon("search")}Get the forecast</button><p class="t-small">${label}</p></div>`;
   document.getElementById("app").innerHTML = U.nav() + `<main class="page">
     <section><h1 class="t-forecast">Design system</h1><p class="t-body">Gate B, 7 December 2026. A weather forecast for new Solana tokens: sky paper, navy ink, and an outcome scale from storm to clear sky. Every value below comes from src/ui/tokens.css.</p></section>
 
@@ -47,7 +47,7 @@
     <section><h2 class="t-head">Buttons</h2>
       <div class="row">${btn("", "Default")}${btn("is-hover", "Hover")}${btn("is-focus", "Keyboard focus")}${btn("is-active", "Pressed")}
       <div class="demo"><button class="button" type="button" aria-busy="true" aria-disabled="true">${U.icon("loading")}Checking</button><p class="t-small">Loading</p></div>
-      <div class="demo"><button class="button" type="button" disabled>${U.icon("search")}Check token</button><p class="t-small">Disabled (dashed, no fading)</p></div>
+      <div class="demo"><button class="button" type="button" disabled>${U.icon("search")}Get the forecast</button><p class="t-small">Disabled (dashed, no fading)</p></div>
       <div class="demo"><button class="button is-quiet" type="button">Try again</button><p class="t-small">Quiet</p></div></div>
     </section>
 

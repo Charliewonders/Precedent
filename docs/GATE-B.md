@@ -38,6 +38,24 @@ Screenshots of the replay at hours 12 and 26: `docs/gate-b/replay-hour12-1280.pn
 
 **Still honest weak points:** it has not been tried with a screen reader yet (that is in the Gate D audit). The grid has a spoken label, and each token says its name and outcome.
 
+## Human touch (your hard rule: never generic)
+
+**The "would a template make this?" test, on every element:**
+
+| Element | Verdict | What it is now |
+| --- | --- | --- |
+| Forecast grid of 60 real tokens you can tap | passes | The signature: drawn from the product's own world, and no template has it |
+| 2-day replay | passes | The memorable moment: watching the hollow squares appear as tokens stop trading |
+| QUBITS: "A price nobody pays is not a price." | passes | Microcopy only this product could say |
+| Home grid of 100 real tokens | passes | Real names behind every mark |
+| "How it works" as three numbered columns | **failed** | Redrawn by hand: one ring (the token at 1 hour old), a hand-drawn arrow, Elsa's real 60 lookalikes as they looked then (all fine), another arrow, the same 60 two days later (56 wiped out). It tells the whole product in one picture, with real data. |
+| Loading state with grey skeleton bars | **failed** | Now 60 dotted empty squares, the places the lookalikes will fill, with "--%" and "Looking through 24,207 past Solana tokens for the 60 that looked most like this one." |
+| "Check token" button | **failed** | "Get the forecast". While it works, it says "Forecasting". |
+| A smiley face I first drew for "your token" | **failed my own review** | It read as an emoji. Replaced with the token's own symbol (a ring) and a hand-written "1 hour old" label. |
+| Safety checks, token header, footer | pass | Plain on purpose. They carry facts, and the grid carries the personality. |
+
+**The human touch, stated:** a weather forecaster's voice, a visual language of storm-to-clear-sky shapes where every shape is a real token, hand-drawn arrows that are a little uneven on purpose, and one sentence people will remember: "A price nobody pays is not a price."
+
 ## Real data, nothing invented
 
 The result screen is a live token checked on 7 Dec 2026: **Elsa (ELSA)**, 1.2 hours old, on PumpSwap, with $42,945 in its main pool. Of its 60 closest lookalikes, 56 were wiped out, 3 lost most of their value, 1 roughly held. The three example lookalikes, their price paths and the four safety checks are all real API output (`docs/sample-result.json`, made by `npm run sample`). The home grid uses the real base rate from 24,207 tokens. The confidence line uses the real backtest (said 80% or more, 95% were wiped out). Two state screens use made-up values, and both say so on the screen: the "too few" count of 12, and Bonk's age.

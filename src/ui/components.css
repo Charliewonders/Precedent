@@ -550,6 +550,56 @@ a {
   }
 }
 
+/* Hand-drawn "how it works" */
+.how-diagram {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+.how-step {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  max-width: 22rem;
+}
+.how-art {
+  display: flex;
+  align-items: center;
+  min-height: 8.5rem;
+}
+.one-token {
+  width: 9rem;
+  height: auto;
+}
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1.125rem);
+  gap: 3px;
+}
+.mini-grid svg {
+  display: block;
+  width: 100%;
+}
+.hand-arrow {
+  width: 4rem;
+  height: auto;
+  transform: rotate(90deg);
+  margin: var(--s-6) 0 var(--s-6) var(--s-2);
+}
+@media (min-width: 1024px) {
+  .how-diagram {
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: start;
+  }
+  .hand-arrow {
+    transform: none;
+    margin: var(--s-7) 0 0;
+  }
+}
+.forecast.is-loading .tok {
+  cursor: default;
+}
+
 /* Result layout */
 .result {
   display: grid;

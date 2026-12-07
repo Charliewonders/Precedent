@@ -57,11 +57,7 @@
       </section>
       <section class="how" id="how" aria-labelledby="how-h">
         <h2 class="t-head" id="how-h">How it works</h2>
-        <ol>
-          <li><span class="t-strong">We read the token.</span> Its age, price moves and trading so far, from CoinGecko.</li>
-          <li><span class="t-strong">We find its lookalikes.</span> The 60 past tokens that looked most like it at the same age.</li>
-          <li><span class="t-strong">We show what happened to them.</span> Two days later, in plain numbers. We never guess with fewer than 20.</li>
-        </ol>
+        ${U.howDiagram(window.DETAIL.items)}
       </section>
     </main>`;
 
@@ -89,11 +85,7 @@
   const loading = () => `
     <main class="page" aria-busy="true">
       ${U.search({ value: r.token.address, state: "loading" })}
-      <p class="status" data-level="unknown" role="status">${U.icon("loading")}<span>Finding the past tokens that looked like this one. This takes about 5 seconds.</span></p>
-      <div class="result">
-        <div class="forecast"><span class="skeleton" style="height:4.5rem;width:9rem"></span><span class="skeleton" style="height:1.5rem;width:60%"></span><span class="skeleton" style="height:16rem;max-width:22rem"></span></div>
-        <div class="stack"><span class="skeleton" style="height:5rem"></span><span class="skeleton" style="height:5rem"></span><span class="skeleton" style="height:5rem"></span></div>
-      </div>
+      ${U.loadingForecast()}
     </main>`;
 
   const noticeView = (level, iconName, head, body, extra = "") => `
