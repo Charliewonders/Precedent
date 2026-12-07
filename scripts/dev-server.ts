@@ -1,7 +1,7 @@
 /**
  * Local API for development: GET /api/precedent?token=<mint>
  *   npm run api        then open http://localhost:8787/api/precedent?token=...
- * Reads data/history.jsonl (from npm run backfill) and rebuilds the corpus every 5 minutes.
+ * Loads data/corpus.json (npm run corpus) like the hosted API; falls back to data/history.jsonl. Reloads every 5 minutes.
  */
 import { createServer } from "node:http";
 import { existsSync, readFileSync } from "node:fs";
@@ -10,11 +10,12 @@ import { fileURLToPath } from "node:url";
 import { handlePrecedent } from "../src/api/precedent.ts";
 import { getMintAccount } from "../src/checks/solana.ts";
 import { CoinGeckoClient } from "../src/coingecko/client.ts";
-import { buildCorpus, corpusStats } from "../src/engine/corpus.ts";
+import { buildCorpus, corpusStats, unpackCorpus } from "../src/engine/corpus.ts";
 import type { Precedent } from "../src/engine/types.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FILE = join(root, "data", "history.jsonl");
+const PACKED = join(root, "data", "corpus.json");
 const PORT = Number(process.env.PORT ?? 8787);
 // A separate client so the API is not stuck behind the collector's queue.
 const client = new CoinGeckoClient({ apiKey: process.env.COINGECKO_API_KEY });
@@ -22,7 +23,11 @@ const rpcUrl = process.env.SOLANA_RPC_URL;
 
 let corpus: Precedent[] = [];
 function reload() {
-  corpus = existsSync(FILE) ? buildCorpus(readFileSync(FILE, "utf8").split("\n")) : [];
+  corpus = existsSync(PACKED)
+    ? unpackCorpus(JSON.parse(readFileSync(PACKED, "utf8")))
+    : existsSync(FILE)
+      ? buildCorpus(readFileSync(FILE, "utf8").split("\n"))
+      : [];
   console.log(`corpus: ${corpus.length} precedents`, corpusStats(corpus));
 }
 reload();

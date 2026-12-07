@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ageHours, parsePool, parsePools } from "./parse.ts";
 import { BAR_MS, cleanCandles, featuresAt, nearestCheckpoint } from "./features.ts";
-import { band, outcomeAfter, precedentsFromHistory } from "./outcome.ts";
-import { buildCorpus, corpusStats } from "./corpus.ts";
+import { band, outcomeAfter, pathAfter, precedentsFromHistory, replay } from "./outcome.ts";
+import { buildCorpus, corpusStats, packCorpus, unpackCorpus } from "./corpus.ts";
 import { findLookalikes } from "./match.ts";
 import { agePhrase, MIN_LOOKALIKES, summarize } from "./summary.ts";
 import type { Band, Candle, Features, History, Precedent } from "./types.ts";
@@ -162,7 +162,7 @@ test("writes the plain-words verdict with shares and examples", () => {
   assert.equal(s.headline, "70% wiped out");
   assert.equal(
     s.detail,
-    "Of 100 Solana tokens that looked like this at 6 hours old, 70% wiped out (lost 90% or more, or nobody traded it for a day) within 2 days. 2 of 100 went up 5 times or more.",
+    "We found the 100 Solana tokens that looked most like this one at 6 hours old. Within 2 days, 70 were wiped out. 2 of 100 went up 5 times or more.",
   );
   assert.equal(s.bands.reduce((a, b) => a + b.count, 0), 100);
   assert.equal(s.examples.length, 3);
@@ -196,4 +196,52 @@ test("backtest: lookalikes that carry signal beat the base rate", async () => {
   assert.equal(row!.baseRate, 0.5);
   assert.ok(row!.skill > 0.9);
   assert.deepEqual(backtest(train.slice(0, 5), test, [6]), []); // too little training data
+});
+
+test("counts lookalikes that stopped trading and says so", () => {
+  const list = Array.from({ length: 60 }, (_, i) => ({
+    precedent: { ...prec(`p${i}`, i < 56 ? "wiped" : "lost"), lastTradeH: i < 55 ? 2 : 48 },
+    distance: 0.5,
+  }));
+  const s = summarize(list, 1);
+  assert.equal(s.stopped, 55);
+  assert.match(s.detail, /Within 2 days, 56 were wiped out and 55 stopped trading completely./);
+});
+
+test("replay ends on the final band and shows stopped tokens in between", () => {
+  // Up 40% in the first hour, last trade at 0.5 h, final band wiped (abandoned).
+  const ratio = [1, ...Array(48).fill(1.4)];
+  const r = replay(ratio, 0.5, "wiped");
+  assert.equal(r.length, 49);
+  assert.equal(r[1], "held");
+  assert.equal(r[2], "stopped");
+  assert.equal(r[24], "stopped");
+  assert.equal(r[25], "wiped");
+  assert.equal(r[48], "wiped");
+  // A token that kept trading is never "stopped".
+  assert.ok(!replay([1, ...Array(48).fill(0.8)], 48, "held").includes("stopped"));
+});
+
+test("hourly path starts at 1 and records the last trade", () => {
+  const t0 = 1_700_000_000;
+  const cs: Candle[] = [[t0, 1, 1, 1, 1, 10], [t0 + 900, 2, 2, 2, 2, 10], [t0 + 7200, 3, 3, 3, 3, 10]];
+  const p = pathAfter(cs, (t0 + 900) * 1000 + 900_000, 48)!;
+  assert.equal(p.ratio[0], 1);
+  assert.equal(p.ratio[2], 1.5);
+  assert.equal(p.ratio[48], 1.5);
+  assert.ok(Math.abs(p.lastTradeH - 1.5) < 0.01);
+});
+
+test("packed corpus round-trips within 1% and keeps every field", () => {
+  const p: Precedent = {
+    ...prec("pp", "wiped"),
+    ratio: [1, 1.5, 15.9, 15.9, 0.02],
+    lastTradeH: 0.75,
+  };
+  const [back] = unpackCorpus(JSON.parse(JSON.stringify(packCorpus([p]))));
+  assert.equal(back!.pool, "pp");
+  assert.equal(back!.band, "wiped");
+  assert.equal(back!.lastTradeH, 0.75);
+  back!.ratio!.forEach((r, i) => assert.ok(Math.abs(r / p.ratio![i]! - 1) < 0.01, `hour ${i}`));
+  for (const k of Object.keys(p.features) as Array<keyof Features>) assert.ok(Math.abs(back!.features[k] - p.features[k]) <= Math.abs(p.features[k]) * 1e-3 + 1e-9);
 });

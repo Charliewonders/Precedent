@@ -9,6 +9,7 @@ import { cleanCandles, featuresAt, nearestCheckpoint, CHECKPOINTS_H } from "../e
 import { findLookalikes } from "../engine/match.ts";
 import { parsePools } from "../engine/parse.ts";
 import { agePhrase, summarize, type Summary } from "../engine/summary.ts";
+import { replay, WIPED_MEANS, type ReplayState } from "../engine/outcome.ts";
 import type { Band, PoolSnapshot, Precedent } from "../engine/types.ts";
 
 /** Past this age a token is outside the window the corpus covers. */
@@ -31,10 +32,25 @@ export interface Example {
   horizonH: number;
 }
 
+/** One past token in the grid: its fate and its 2 days, hour by hour. */
+export interface LookalikeOut {
+  pool: string;
+  name: string;
+  band: Band;
+  change: number;
+  lastTradeH: number | null;
+  /** Hourly price as a ratio of the price when it looked like this token (index 0 = 1). */
+  ratio: number[];
+  /** One letter per hour for the replay: w l h d m, or s for "stopped trading". */
+  replay: string;
+}
+
+const LETTER: Record<ReplayState, string> = { wiped: "w", lost: "l", held: "h", doubled: "d", moon: "m", stopped: "s" };
+
 export interface PrecedentBody {
   token: { address: string; name: string; symbol: string; image: string | null };
   pool: { address: string; dex: string; ageH: number; priceUsd: number; liquidityUsd: number; volumeH24: number } | null;
-  verdict: (Omit<Summary, "examples"> & { examples: Example[] }) | null;
+  verdict: (Omit<Summary, "examples"> & { examples: Example[]; lookalikes: LookalikeOut[]; wipedMeans: string }) | null;
   note: string | null;
   checks: Check[];
   attribution: typeof ATTRIBUTION;
@@ -130,6 +146,16 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
           change: l.precedent.change,
           band: l.precedent.band,
           horizonH: l.precedent.horizonH,
+        })),
+        wipedMeans: WIPED_MEANS,
+        lookalikes: list.map(({ precedent: p }) => ({
+          pool: p.pool,
+          name: p.name.replace(/ \/ SOL$/, ""),
+          band: p.band,
+          change: Number(p.change.toFixed(4)),
+          lastTradeH: p.lastTradeH ?? null,
+          ratio: p.ratio ?? [],
+          replay: p.ratio && p.lastTradeH !== undefined ? replay(p.ratio, p.lastTradeH, p.band).map((r) => LETTER[r]).join("") : "",
         })),
       };
       }

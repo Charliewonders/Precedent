@@ -57,6 +57,10 @@ export interface Precedent {
   change: number; // fraction, e.g. -0.95 = lost 95%
   band: Band;
   horizonH: number; // hours between the checkpoint and the outcome
+  /** Hourly price after the checkpoint, as a ratio of the checkpoint price (index 0 = 1). */
+  ratio?: number[];
+  /** Hours after the checkpoint of the last trade inside the window. */
+  lastTradeH?: number;
 }
 
 /** A past pool's full record, as stored by the backfill (data/history.jsonl). */

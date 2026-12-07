@@ -25,6 +25,8 @@ export interface Summary {
   bands: BandShare[];
   headline: string;
   detail: string;
+  /** Lookalikes that stopped trading for good before the end of the window. */
+  stopped: number;
   examples: Lookalike[];
 }
 
@@ -86,6 +88,7 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
       horizonH,
       bands,
       headline: "Not enough lookalikes yet",
+      stopped: 0,
       detail: `We have only ${count} past token${count === 1 ? "" : "s"} like this at ${agePhrase(checkpointH)} old. That is too few to say what usually happens, so we will not guess.`,
       examples: list.slice(0, 3),
     };
@@ -97,11 +100,13 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
   const confidence: Confidence = count < GOOD_LOOKALIKES || loose ? "low" : "good";
 
   const headline = `${pct(top.share)} ${BAND_WORDS[top.band].split(" (")[0]}`;
+  const stopped = list.filter((l) => l.precedent.lastTradeH !== undefined && l.precedent.lastTradeH < l.precedent.horizonH - 1).length;
+  const what = top.band === "wiped" ? "were wiped out" : BAND_WORDS[top.band].split(" (")[0];
   const moonLine =
     moon.count === 0
       ? "None went up 5 times or more."
       : `${moon.count} of ${count} went up 5 times or more.`;
-  const detail = `Of ${count} Solana tokens that looked like this at ${agePhrase(checkpointH)} old, ${pct(top.share)} ${BAND_WORDS[top.band]} within ${horizonPhrase(horizonH)}. ${moonLine}`;
+  const detail = `We found the ${count} Solana tokens that looked most like this one at ${agePhrase(checkpointH)} old. Within ${horizonPhrase(horizonH)}, ${top.count} ${what}${stopped ? ` and ${stopped} stopped trading completely` : ""}. ${moonLine}`;
 
   return {
     confidence,
@@ -111,6 +116,7 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
     bands,
     headline,
     detail,
+    stopped,
     examples: pickExamples(list, top.band),
   };
 }

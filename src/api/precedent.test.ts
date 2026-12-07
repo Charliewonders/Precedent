@@ -55,6 +55,9 @@ test("returns verdict, checks and attribution for a young token", async () => {
   assert.equal(b.verdict!.count, 60);
   assert.equal(b.verdict!.headline, "90% wiped out");
   assert.ok(b.verdict!.examples.some((e) => e.band === "moon"));
+  assert.equal(b.verdict!.lookalikes.length, 60);
+  assert.ok(b.verdict!.lookalikes.every((l) => l.name && l.band));
+  assert.equal(b.verdict!.wipedMeans, "lost 90% or more, or nobody traded it for a day");
   assert.equal(b.attribution.text, "Data by CoinGecko API");
   assert.equal(b.checks[0]!.level, "danger"); // creator holds most, sorted first
   assert.equal(b.note, null);
