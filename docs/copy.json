@@ -53,6 +53,9 @@
     "error.retry": "Try again",
     "footer.attribution": "Data by CoinGecko API",
     "footer.solana": "Token checks read from the Solana blockchain.",
-    "footer.advice": "Not financial advice. How past tokens did does not decide how this one will do."
+    "footer.advice": "Not financial advice. How past tokens did does not decide how this one will do.",
+    "token.copy.label": "Copy token address",
+    "token.share": "Share",
+    "checks.summary": "Safety checks: 1 warning, 3 fine. See them"
   }
 }

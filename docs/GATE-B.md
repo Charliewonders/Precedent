@@ -20,6 +20,24 @@ A weather forecast for new Solana tokens. People already trust "70% chance of ra
 
 The result screen is a live token checked on 7 Dec 2026: **Elsa (ELSA)**, 1.2 hours old, on PumpSwap, with $42,945 in its main pool. Of its 60 closest lookalikes, 56 were wiped out, 3 lost most of their value, 1 roughly held. The three example lookalikes, their price paths and the four safety checks are all real API output (`docs/sample-result.json`, made by `npm run sample`). The home grid uses the real base rate from 24,207 tokens. The confidence line uses the real backtest (said 80% or more, 95% were wiped out). Two state screens use made-up values, and both say so on the screen: the "too few" count of 12, and Bonk's age.
 
+## What the best apps in the category do (checked 7 Dec 2026)
+
+Your new rule asks for a Mobbin search before each design gate. Mobbin refused: "Mobbin MCP requires a paid plan." So I opened the category leaders' live pages for the same token, Elsa, and compared them with these screens:
+
+- **RugCheck** (rugcheck.xyz/tokens/ESErY96e...kgxE): a dark page with a "Score 65, DANGER" dial, red and yellow striped risk tags, and a gambling ad that covers the phone screen.
+- **GeckoTerminal** (geckoterminal.com, the Elsa/SOL pool on PumpSwap): very dense numbers, and a "Score 60" with no explanation.
+- **DEX Screener** showed a bot check, so I skipped it. **Birdeye** loaded a blank page.
+
+**What this proves for us:** two leading tools give the same token two different scores, 65 and 60. Neither says what usually happens next. That gap is exactly what Precedent fills, and it makes a strong line for the pitch.
+
+**Three things they do better, now added:**
+
+1. The token's picture, plus a copyable short address (ESEr...kgxE). Scam copies reuse famous names, so seeing the picture and address helps people check it is the right token.
+2. The risks summed up at the top. A new line under the forecast reads "Safety checks: 1 warning, 3 fine" and jumps to the full list. On a phone, the warning used to sit below a long scroll.
+3. A Share button, which Gate A flow F2 needs.
+
+**A fact for the demo:** a few hours after our check, both tools show Elsa's pool liquidity at $0. Its lookalikes predicted that.
+
 ## Design system
 
 **Colour.** Sky paper `#E8EEF3`, a slightly lighter card `#F3F6F9` (never pure white), and navy ink `#0F2233`. The outcome scale runs from storm to clear sky: wine (wiped out), ochre (lost), cloud grey (held), teal (doubled) and blue (up 5 times). Safety checks reuse the same colours, so the page speaks one colour language.
@@ -46,6 +64,8 @@ The result screen is a live token checked on 7 Dec 2026: **Elsa (ELSA)**, 1.2 ho
 | Lookalike item | traded to the end, fell then stopped, stopped in the first hour. A dotted line shows "nobody traded it", so abandoned tokens never show a fake "-0%". |
 | Notice | not known (too old, too few, no pool), error with a retry button |
 | Skeleton | static blocks in the shape of the result |
+| Token header | picture (or first letter if there is none), name, age and pool, copy-address button, Share |
+| Check summary | one line under the forecast, linking to the checks |
 | Nav, footer | wordmark, "How it works", CoinGecko attribution link, not-financial-advice line |
 
 ## Key screens
@@ -56,7 +76,7 @@ Home, result, loading, too old, too few, bad address and CoinGecko down, each at
 
 The voice is a calm weather forecaster. It gives the odds and how sure we are, with no hype, no slang and no emoji. When we don't know, it says so.
 
-`npm run readability` checks all 47 strings. **The whole deck reads at grade 2.6** (target: 8 or lower). The hardest string was "CoinGecko has no Solana trading data for this token." (grade 8.9). It now reads "CoinGecko has no trades for this token on Solana.", changed in the API too. The check also fails the build on an em dash, crypto slang or emoji.
+`npm run readability` checks all 50 strings. **The whole deck reads at grade 2.6** (target: 8 or lower). The hardest string was "CoinGecko has no Solana trading data for this token." (grade 8.9). It now reads "CoinGecko has no trades for this token on Solana.", changed in the API too. The check also fails the build on an em dash, crypto slang or emoji.
 
 ## Measurements
 

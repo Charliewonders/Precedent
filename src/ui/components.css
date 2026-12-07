@@ -414,6 +414,51 @@ a {
   min-height: var(--target);
 }
 
+/* Token header: picture, name, copyable short address, share */
+.token {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-3) var(--s-4);
+  align-items: center;
+}
+.token-pic {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: var(--deep);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-3);
+  font-weight: var(--w-strong);
+}
+.token-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+@media (min-width: 640px) {
+  .token {
+    grid-template-columns: auto 1fr auto;
+  }
+  .token-actions {
+    grid-column: auto;
+  }
+}
+.button.is-quiet {
+  padding-inline: var(--s-4);
+  font-variant-numeric: tabular-nums;
+}
+.check-sum {
+  min-height: var(--target);
+  align-items: center;
+  text-decoration: none;
+}
+.check-sum:hover .t-strong {
+  text-decoration: underline;
+}
+
 /* Result layout */
 .result {
   display: grid;

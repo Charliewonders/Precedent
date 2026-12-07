@@ -42,6 +42,8 @@ const ICON_PATHS = {
   unknown: `<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.7 7.6a2.4 2.4 0 1 1 3.3 2.3c-.7.3-1 .8-1 1.5v.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14.6" r="1.1" fill="currentColor"/>`,
   info: `<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="6" r="1.1" fill="currentColor"/>`,
   loading: `<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/><path d="M10 5.5V10l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  copy: `<rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 4.5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
+  share: `<circle cx="5" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="4.5" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="15.5" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9l6-3.4M7 11l6 3.4" stroke="currentColor" stroke-width="2"/>`,
   search: `<circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.5 12.5L17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`,
 };
 const icon = (name, label = "") =>
@@ -173,10 +175,35 @@ function footer(attribution) {
 function tokenLine(r) {
   const p = r.pool;
   const age = p.ageH < 2 ? "1 hour" : `${Math.round(p.ageH)} hours`;
-  return `<div class="stack" style="gap:var(--s-1)">
-    <h1 class="t-head">${esc(r.token.name)} <span class="t-small" style="font-size:var(--fs-2)">${esc(r.token.symbol)}</span></h1>
-    <p class="t-small">${age} old. Trades on ${p.dex === "pumpswap" ? "PumpSwap" : esc(p.dex)}. ${money(p.liquidityUsd)} in its main pool.</p>
+  const a = r.token.address;
+  const short = `${a.slice(0, 4)}…${a.slice(-4)}`;
+  const pic = r.token.image
+    ? `<img class="token-pic" src="${esc(r.token.image)}" alt="" width="56" height="56">`
+    : `<span class="token-pic" aria-hidden="true">${esc(r.token.name.slice(0, 1))}</span>`;
+  return `<div class="token">
+    ${pic}
+    <div class="stack" style="gap:var(--s-1)">
+      <h1 class="t-head">${esc(r.token.name)} <span class="t-small" style="font-size:var(--fs-2)">${esc(r.token.symbol)}</span></h1>
+      <p class="t-small">${age} old. Trades on ${p.dex === "pumpswap" ? "PumpSwap" : esc(p.dex)}. ${money(p.liquidityUsd)} in its main pool.</p>
+    </div>
+    <div class="token-actions">
+      <button class="button is-quiet" type="button" aria-label="Copy token address ${esc(a)}">${icon("copy")}${short}</button>
+      <button class="button is-quiet" type="button">${icon("share")}Share</button>
+    </div>
   </div>`;
+}
+
+/** One line under the forecast that sums up the safety checks and jumps to them. */
+function checkSummary(checks) {
+  const n = (l) => checks.filter((c) => c.level === l).length;
+  const parts = [
+    n("danger") && `${n("danger")} warning${n("danger") > 1 ? "s" : ""}`,
+    n("caution") && `${n("caution")} to take care with`,
+    n("unknown") && `${n("unknown")} not known`,
+    n("good") && `${n("good")} fine`,
+  ].filter(Boolean);
+  const lv = n("danger") ? "danger" : n("caution") ? "caution" : n("unknown") ? "unknown" : "good";
+  return `<a class="status check-sum" data-level="${lv}" href="#ck-h">${icon(lv, LEVEL_WORD[lv])}<span><span class="t-strong">Safety checks: ${parts.join(", ")}.</span> See them</span></a>`;
 }
 
 function forecast(v, { fill = false } = {}) {
@@ -207,4 +234,4 @@ function confidenceLine(v, backtest) {
   </div></div>`;
 }
 
-window.UI = { BANDS, BAND_LABEL, BAND_DEFINE, markSvg, icon, toHundred, marks, legend, pathSvg, outcomeWords, lookalike, check, nav, search, footer, tokenLine, forecast, confidenceLine };
+window.UI = { checkSummary, BANDS, BAND_LABEL, BAND_DEFINE, markSvg, icon, toHundred, marks, legend, pathSvg, outcomeWords, lookalike, check, nav, search, footer, tokenLine, forecast, confidenceLine };

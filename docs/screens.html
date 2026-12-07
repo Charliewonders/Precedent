@@ -69,6 +69,7 @@
       <div class="result">
         <div class="stack" style="gap:var(--s-5)">
           ${U.forecast(v, { fill: true })}
+          ${U.checkSummary(r.checks)}
           ${U.confidenceLine(v, BACKTEST)}
         </div>
         <div class="stack" style="gap:var(--s-6)">
