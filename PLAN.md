@@ -54,6 +54,8 @@ Every other checker says "this looks risky". Precedent gives the **base rate**: 
 
 - 7 Dec, data: engine moved to CoinGecko price history (15-minute OHLCV). Backfill listed 131,438 new Solana pools (3 Dec 23:00 to 6 Dec) and read 24,295 histories (50% sample), 0 failures, about 31k API calls. Corpus: 43,036 precedents (1 h: 24,207; 6 h: 17,474; 24 h: 1,355).
 - 7 Dec, backtest (train on older pools, test on newer, no peeking; docs/backtest-2026-12-07.json): about 92% of new tokens are wiped out or abandoned within 2 days. Lookalikes beat the base rate: skill 28% at 1 h, 35% at 6 h (Brier). Calibrated at the top (said 80-100%, actual 95%); over-cautious in the lower bands, where samples are small.
+- 7 Dec, Gate B approved: design system, style page and screens (docs/GATE-B.md).
+- 7 Dec, Gate C started: engine keeps each lookalike's hourly path for the 2-day replay (5402b82); the web app (ae4d4d5) has home, the saved Elsa example, live forecasts, loading and error states. Checked at 360 and 1280 px: no sideways scroll, every target 44 px or more, keyboard grid and replay work, no console errors. Vercel function and config added, not deployed.
 
 ## Found along the way
 - Examples in the "wiped" band are often abandoned tokens with little price change (nobody traded them). The UI must say "nobody traded it after ..." for those, not show "-3%".
@@ -63,6 +65,5 @@ Every other checker says "this looks risky". Precedent gives the **base rate**: 
 - Next big win: backfill. With the Analyst key, pull older new_pools pages and pool OHLCV to rebuild what happened to thousands of past launches, so verdicts have real numbers before 15 Dec.
 
 ## Decisions waiting on the owner
-- Visual identity (style page in phase 3).
 - Creating the public GitHub repo and turning on the scheduled collector.
 - Production deploy.

@@ -23,7 +23,7 @@
     "resolveJsonModule": true
   },
   "include": [
-    "src",
+    "src", "api",
     "scripts",
     "web",
     "vite.config.ts"

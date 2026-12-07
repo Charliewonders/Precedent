@@ -11,8 +11,14 @@ Node 22.6 or later (TypeScript runs natively).
 npm install
 npm test          # engine and client tests
 npm run collect   # start logging new Solana pools (Ctrl+C to stop)
+npm run corpus    # pack the price histories into data/corpus.json (needed by the API)
 npm run api       # local API: http://localhost:8787/api/precedent?token=<mint>
+npm run dev       # the web app on http://localhost:5173 (run the API too)
+npm run build     # production build into dist/
+npm run example   # rebuild the saved Elsa example and the 100-token hero
 ```
+
+The web app is Vite and Preact (about 20 KB of gzipped script). On Vercel, `api/precedent.ts` serves the API and `vercel.json` sends every other path to the app. `data/corpus.json` is built from CoinGecko data, so it is uploaded at deploy time and never committed.
 
 Copy `.env.example` to `.env` and paste your CoinGecko API key there to use the paid API. Without a key the collector uses CoinGecko's free public on-chain endpoint.
 

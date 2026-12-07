@@ -1,0 +1,8 @@
+.env
+.env.*
+.claude
+data/*
+!data/corpus.json
+docs/reports
+node_modules
+dist
