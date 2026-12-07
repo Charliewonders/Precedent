@@ -1,4 +1,4 @@
-import { findLookalikes } from "./match.ts";
+import { findLookalikes, scales } from "./match.ts";
 import type { Band, Precedent } from "./types.ts";
 
 export interface BacktestRow {
@@ -19,21 +19,25 @@ export function backtest(
   train: readonly Precedent[],
   test: readonly Precedent[],
   checkpoints: readonly number[],
-  opts: { k?: number; target?: Band; minLookalikes?: number } = {},
+  opts: { k?: number; target?: Band; minLookalikes?: number; maxTests?: number } = {},
 ): BacktestRow[] {
   const target = opts.target ?? "wiped";
   const k = opts.k ?? 60;
   const rows: BacktestRow[] = [];
   for (const cp of checkpoints) {
     const tr = train.filter((p) => p.checkpointH === cp);
-    const te = test.filter((p) => p.checkpointH === cp);
+    const allTe = test.filter((p) => p.checkpointH === cp);
+    // A fixed, evenly spread sample keeps the run short and repeatable.
+    const step = Math.max(1, Math.ceil(allTe.length / (opts.maxTests ?? 2000)));
+    const te = allTe.filter((_, i) => i % step === 0);
     if (tr.length < (opts.minLookalikes ?? 20) || te.length === 0) continue;
     const base = tr.filter((p) => p.band === target).length / tr.length;
     const buckets = Array.from({ length: 5 }, (_, i) => ({ from: i / 5, to: (i + 1) / 5, count: 0, predicted: 0, actual: 0 }));
+    const scale = scales(tr);
     let bl = 0;
     let bb = 0;
     for (const p of te) {
-      const list = findLookalikes(p.features, cp, tr, { k });
+      const list = findLookalikes(p.features, cp, tr, { k, scale });
       const pred = list.filter((l) => l.precedent.band === target).length / list.length;
       const y = p.band === target ? 1 : 0;
       bl += (pred - y) ** 2;

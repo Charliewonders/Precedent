@@ -58,14 +58,14 @@ export function findLookalikes(
   query: Features,
   checkpointH: number,
   corpus: readonly Precedent[],
-  opts: { k?: number; excludePool?: string } = {},
+  opts: { k?: number; excludePool?: string; scale?: Record<keyof Features, number> } = {},
 ): Lookalike[] {
   const k = opts.k ?? 60;
   const pool = corpus.filter(
     (p) => p.checkpointH === checkpointH && p.pool !== opts.excludePool,
   );
   if (pool.length === 0) return [];
-  const scale = scales(pool);
+  const scale = opts.scale ?? scales(pool);
   return pool
     .map((precedent) => ({ precedent, distance: distance(query, precedent.features, scale) }))
     .sort((x, y) => x.distance - y.distance || x.precedent.pool.localeCompare(y.precedent.pool))

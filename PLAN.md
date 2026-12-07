@@ -52,7 +52,12 @@ Every other checker says "this looks risky". Precedent gives the **base rate**: 
 - 6 Dec, phase 1 (e419bac): engine, CoinGecko client, collector. Collector running on the owner's Analyst key since 18:38 UTC.
 - 6 Dec, phase 2: live checks (Solana mint account: mint and freeze authority, Token-2022 permanent delegate, transfer fee, hook, pause, default frozen; CoinGecko token info: creator holding, top-10 share, honeypot, launchpad), `handlePrecedent` API with honest fallbacks, local API `npm run api`. Tested on BONK, PYUSD and a fresh pump.fun token.
 
+- 7 Dec, data: engine moved to CoinGecko price history (15-minute OHLCV). Backfill listed 131,438 new Solana pools (3 Dec 23:00 to 6 Dec) and read 24,295 histories (50% sample), 0 failures, about 31k API calls. Corpus: 43,036 precedents (1 h: 24,207; 6 h: 17,474; 24 h: 1,355).
+- 7 Dec, backtest (train on older pools, test on newer, no peeking; docs/backtest-2026-12-07.json): about 92% of new tokens are wiped out or abandoned within 2 days. Lookalikes beat the base rate: skill 28% at 1 h, 35% at 6 h (Brier). Calibrated at the top (said 80-100%, actual 95%); over-cautious in the lower bands, where samples are small.
+
 ## Found along the way
+- Examples in the "wiped" band are often abandoned tokens with little price change (nobody traded them). The UI must say "nobody traded it after ..." for those, not show "-3%".
+- CoinGecko new_pools reaches only about 3 days back, about 20,000 pools a day. A daily backfill run catches everything; the live collector is optional.
 - Free Solana RPC blocks `getTokenLargestAccounts` (429). Holder spread comes from CoinGecko token info instead, which also gives the creator's holding.
 - Regulated stablecoins (PYUSD) rightly show mint, freeze and delegate powers. Phase 3 should add context for verified issuers so the card does not read like a scam alert.
 - Next big win: backfill. With the Analyst key, pull older new_pools pages and pool OHLCV to rebuild what happened to thousands of past launches, so verdicts have real numbers before 15 Dec.
