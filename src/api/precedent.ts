@@ -83,7 +83,7 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
   if (poolsR.status === "rejected" && infoR.status === "rejected") {
     const status = Number((poolsR.reason as { status?: number })?.status);
     if (status === 404) {
-      return { status: 404, body: { error: "not_found", message: "CoinGecko has no Solana trading data for this token." } };
+      return { status: 404, body: { error: "not_found", message: "CoinGecko has no trades for this token on Solana." } };
     }
     return { status: 502, body: { error: "upstream", message: "CoinGecko did not answer. Please try again in a minute." } };
   }

@@ -1,0 +1,97 @@
+# Precedent: Gate B (design system, components, key screens, copy)
+
+7 December 2026. Covers phases 3 and 4 of the master build brief. Nothing here is built into the app yet; Gate C does that, reusing these files as they are.
+
+## What to open
+
+| File | What it is |
+| --- | --- |
+| `docs/screens.html` | The key screens with real data. Buttons at the top switch between home, result, loading, too old, too few, bad address and CoinGecko down. |
+| `docs/style.html` | The design system: colours, type, every button and field state, status lines, grid, lookalike item, notices. |
+| `docs/gate-b/*.png` | Screenshots of all of the above at 360 px (phone) and 1280 px (laptop). |
+| `src/ui/tokens.css`, `src/ui/components.css` | The tokens and components. The app will import these. |
+| `docs/copy.json` | Every string in the product, plus the voice guide. |
+
+## The idea in one line
+
+A weather forecast for new Solana tokens. People already trust "70% chance of rain" without a lecture on meteorology. Precedent says "93% wiped out" the same way, then shows the 100 marks behind the number.
+
+## Real data, nothing invented
+
+The result screen is a live token checked on 7 Dec 2026: **Elsa (ELSA)**, 1.2 hours old, on PumpSwap, with $42,945 in its main pool. Of its 60 closest lookalikes, 56 were wiped out, 3 lost most of their value, 1 roughly held. The three example lookalikes, their price paths and the four safety checks are all real API output (`docs/sample-result.json`, made by `npm run sample`). The home grid uses the real base rate from 24,207 tokens. The confidence line uses the real backtest (said 80% or more, 95% were wiped out). Two state screens use made-up values, and both say so on the screen: the "too few" count of 12, and Bonk's age.
+
+## Design system
+
+**Colour.** Sky paper `#E8EEF3`, a slightly lighter card `#F3F6F9` (never pure white), and navy ink `#0F2233`. The outcome scale runs from storm to clear sky: wine (wiped out), ochre (lost), cloud grey (held), teal (doubled) and blue (up 5 times). Safety checks reuse the same colours, so the page speaks one colour language.
+
+**Measured contrast** (WCAG, text on sky / on card): ink 13.8 / 14.9, muted 6.2 / 6.7, wiped 8.6 / 9.3, lost 4.9 / 5.3, held 4.7 / 5.1, doubled 5.5 / 5.9, moon 5.5 / 6.0. Every text colour passes AA (4.5). The deeper tint `#D5DFE8` fails for two colours, so it is used only for shapes, never behind text.
+
+**Never colour alone.** Each outcome also has its own shape: square, falling triangle, ring, rising triangle, solid circle. Each safety check pairs an icon with words such as "Warning" or "Looks fine". A colour-blind user, or a grey printout, still reads everything.
+
+**Type.** Archivo only (open licence, bundled in `src/ui/fonts`). Two weights: 400 and 700. Four sizes as tokens: 14, 17, 24, and 44 to 72 px. The font's width axis carries the voice: the forecast number is set at its widest, heads slightly wide, body at normal width.
+
+**Shape and space.** One radius, 8 px. Space steps on a 4 px base: 4, 8, 12, 16, 24, 32, 48, 64. Touch targets are 44 px or more. No shadows, gradients, pills, dividers, all-caps labels or emoji.
+
+**Motion.** Only one thing moves. The 100 marks fill in once, 12 ms apart, when a forecast appears. With "reduce motion" switched on, they appear at once. The loading skeleton does not shimmer.
+
+## Components and their states
+
+| Component | States shown |
+| --- | --- |
+| Button | default, hover, keyboard focus (3 px blue ring), pressed, loading ("Checking", stays filled), disabled (dashed outline, not faded), quiet |
+| Address field | empty, filled, error (red 2 px border, icon and message tied to the field for screen readers), busy |
+| 100-mark grid | static, filling (hero), reduced motion. It has a spoken label such as "93 in 100 wiped out, 5 in 100 lost..." |
+| Legend | counts per 100, plus the raw count ("56 of 60") |
+| Status line | warning, take care, looks fine, not known |
+| Lookalike item | traded to the end, fell then stopped, stopped in the first hour. A dotted line shows "nobody traded it", so abandoned tokens never show a fake "-0%". |
+| Notice | not known (too old, too few, no pool), error with a retry button |
+| Skeleton | static blocks in the shape of the result |
+| Nav, footer | wordmark, "How it works", CoinGecko attribution link, not-financial-advice line |
+
+## Key screens
+
+Home, result, loading, too old, too few, bad address and CoinGecko down, each at 360 and 1280 px. That is 14 screenshots, plus the style page at both widths.
+
+## Copy
+
+The voice is a calm weather forecaster. It gives the odds and how sure we are, with no hype, no slang and no emoji. When we don't know, it says so.
+
+`npm run readability` checks all 47 strings. **The whole deck reads at grade 2.6** (target: 8 or lower). The hardest string was "CoinGecko has no Solana trading data for this token." (grade 8.9). It now reads "CoinGecko has no trades for this token on Solana.", changed in the API too. The check also fails the build on an em dash, crypto slang or emoji.
+
+## Measurements
+
+| Check | Result |
+| --- | --- |
+| Horizontal scroll at 360 and 1280 px, all 8 pages | none (scroll width equals the window width every time) |
+| Controls under 44 px (buttons, fields, nav and footer links) | none found on any screen |
+| Font actually loaded | yes, Archivo on every screen |
+| Script errors in the browser | none |
+| Text contrast | all at 4.7 or higher (AA needs 4.5) |
+| Banned patterns (em dash, Inter, Geist, monospace, shadows, gradients, all caps, stray radii) | none found |
+| Tests and typecheck | 40 of 40 pass, types clean |
+
+Fixed while reviewing my own screenshots:
+
+- Abandoned lookalikes drew as thin slivers. They now show a dotted "no trades" line to the 2-day mark.
+- "1 hours" now reads "1 hour".
+- The footer sat outside the page margin.
+- On phones, the legend counts and lookalike cards wrapped badly.
+- The placeholder was cut off.
+- The loading button looked disabled.
+- The font path was over Windows' 260-character limit, so the font is now bundled in the repo.
+
+## Honest weak points
+
+- **93% is the answer for almost every token.** About 92% of all new tokens get wiped out, so most results will look alike. The value is in the rare token whose lookalikes did better, and in the grid making 92 in 100 feel real. The demo should show one "held" or "doubled" token next to Elsa. I will look for one live during Gate C.
+- **The detail sentence is long** (36 words, because it explains "wiped out" in brackets). The legend already explains it. I suggest dropping the brackets in Gate C; it is one line in `src/engine/outcome.ts`.
+- **Lookalike names are joke tickers** (YMCMB, JORDGLOB). That is the real market. I would keep them, because they make the point.
+- **Not yet checked with a screen reader** (NVDA). That is in the Gate D audits.
+
+## Decisions for you
+
+1. **Approve this look** (colours, Archivo, grid as the hero)? My pick: yes.
+2. **Night theme:** skip it for the hackathon. One polished theme beats two rushed ones. My pick: skip.
+3. **Hero motion:** keep the one grid fill as the only motion. My pick: yes, as built.
+4. **Shorter detail sentence** (drop the bracket): my pick: yes.
+
+Ready for approval?

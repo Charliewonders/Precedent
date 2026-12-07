@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: key screens (Gate B)</title>
+<link rel="stylesheet" href="../src/ui/tokens.css">
+<link rel="stylesheet" href="../src/ui/components.css">
+<style>
+  /* Screen-level layout only */
+  .hero { display: grid; gap: var(--s-6); padding: var(--s-6) 0 var(--s-7); }
+  .hero h1 { font-size: var(--fs-4); font-weight: var(--w-strong); font-stretch: var(--stretch-wide); line-height: var(--lh-tight); max-width: 12ch; }
+  .hero-grid { display: grid; gap: var(--s-4); align-content: start; }
+  @media (min-width: 1024px) {
+    .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); align-items: center; padding-top: var(--s-7); }
+    .hero .marks { max-width: 26rem; }
+  }
+  .how { display: grid; gap: var(--s-5); padding: var(--s-6) 0; }
+  .how ol { display: grid; gap: var(--s-4); margin: 0; padding-left: var(--s-5); max-width: var(--measure); }
+  @media (min-width: 1024px) { .how ol { grid-template-columns: repeat(3, 1fr); max-width: none; gap: var(--s-6); } }
+  main.page { display: grid; gap: var(--s-6); padding-bottom: var(--s-6); }
+  .switch { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-4) 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="sample-result.js"></script>
+<script src="ui-demo.js"></script>
+<script>
+  const U = window.UI, S = window.SAMPLE, r = S.result, v = r.verdict;
+  const view = new URLSearchParams(location.search).get("view") || "home";
+  // Real numbers from the backtest run of 7 Dec 2026 (docs/backtest-2026-12-07.json).
+  const BASE = [
+    { band: "wiped", share: 0.919 }, { band: "lost", share: 0.009 }, { band: "held", share: 0.07 },
+    { band: "doubled", share: 0.001 }, { band: "moon", share: 0.001 },
+  ];
+  const BACKTEST = "Tested on 1,819 past tokens: when Precedent said 80% or more would be wiped out, 95% were.";
+
+  const switcher = `<nav class="page switch" aria-label="Demo screens">${["home", "result", "loading", "old", "few", "error", "upstream"]
+    .map((k) => `<a class="button is-quiet" href="?view=${k}" ${k === view ? 'aria-current="page"' : ""}>${k}</a>`).join("")}</nav>`;
+
+  const home = () => `
+    <main class="page">
+      <section class="hero">
+        <div class="stack" style="gap:var(--s-5)">
+          <h1>Every token has a precedent.</h1>
+          <p class="t-body">Paste a new Solana token. See how the tokens that looked just like it turned out two days later.</p>
+          ${U.search()}
+        </div>
+        <figure class="hero-grid" style="margin:0">
+          ${U.marks(BASE, { fill: true, label: "92 in 100 wiped out, 1 in 100 lost most of their value, 7 in 100 roughly held, none doubled or went up 5 times" })}
+          <figcaption class="t-body">Of 24,207 Solana tokens we checked at 1 hour old, <span class="t-strong">92 in 100 were wiped out</span> within 2 days.</figcaption>
+        </figure>
+      </section>
+      <section class="how" id="how" aria-labelledby="how-h">
+        <h2 class="t-head" id="how-h">How it works</h2>
+        <ol>
+          <li><span class="t-strong">We read the token.</span> Its age, price moves and trading so far, from CoinGecko.</li>
+          <li><span class="t-strong">We find its lookalikes.</span> The 60 past tokens that looked most like it at the same age.</li>
+          <li><span class="t-strong">We show what happened to them.</span> Two days later, in plain numbers. We never guess with fewer than 20.</li>
+        </ol>
+      </section>
+    </main>`;
+
+  const resultView = () => `
+    <main class="page">
+      ${U.search({ value: r.token.address })}
+      ${U.tokenLine(r)}
+      <div class="result">
+        <div class="stack" style="gap:var(--s-5)">
+          ${U.forecast(v, { fill: true })}
+          ${U.confidenceLine(v, BACKTEST)}
+        </div>
+        <div class="stack" style="gap:var(--s-6)">
+          <section class="stack" aria-labelledby="la-h">
+            <h2 class="t-head" id="la-h">Tokens that looked like this</h2>
+            <ul class="lookalikes">${v.examples.map((e) => U.lookalike(e, S.paths[e.pool])).join("")}</ul>
+            <p class="t-small">Dotted line: the 2-day mark.</p>
+          </section>
+          <section class="stack" aria-labelledby="ck-h">
+            <h2 class="t-head" id="ck-h">Safety checks</h2>
+            <ul class="checks">${r.checks.map(U.check).join("")}</ul>
+          </section>
+        </div>
+      </div>
+    </main>`;
+
+  const loading = () => `
+    <main class="page" aria-busy="true">
+      ${U.search({ value: r.token.address, state: "loading" })}
+      <p class="status" data-level="unknown" role="status">${U.icon("loading")}<span>Finding the past tokens that looked like this one. This takes about 5 seconds.</span></p>
+      <div class="result">
+        <div class="forecast"><span class="skeleton" style="height:4.5rem;width:9rem"></span><span class="skeleton" style="height:1.5rem;width:60%"></span><span class="skeleton" style="height:16rem;max-width:22rem"></span></div>
+        <div class="stack"><span class="skeleton" style="height:5rem"></span><span class="skeleton" style="height:5rem"></span><span class="skeleton" style="height:5rem"></span></div>
+      </div>
+    </main>`;
+
+  const noticeView = (level, iconName, head, body, extra = "") => `
+    <main class="page">
+      ${U.search({ value: r.token.address })}
+      <div class="notice" data-level="${level}" role="${level === "danger" ? "alert" : "status"}">${U.icon(iconName)}<div class="stack">
+        <p class="t-strong">${head}</p><p>${body}</p>${extra}</div></div>
+    </main>`;
+
+  const old = () => `
+    <main class="page">
+      ${U.search({ value: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" })}
+      <div class="stack" style="gap:var(--s-1)"><h1 class="t-head">Bonk <span class="t-small" style="font-size:var(--fs-2)">BONK</span></h1><p class="t-small">About 4 years old (first traded in December 2022).</p></div>
+      <div class="notice" data-level="unknown" role="status">${U.icon("info")}<div class="stack">
+        <p class="t-strong">Too old to compare</p>
+        <p>Precedent compares tokens in their first 36 hours, when most tokens fail. This one is about 4 years old, so the checks below matter more than lookalikes.</p></div></div>
+      <section class="stack" aria-labelledby="ck-h"><h2 class="t-head" id="ck-h">Safety checks</h2>
+        <ul class="checks">${[
+          { level: "good", title: "No one can create more of this token", detail: "The mint authority has been removed, so the supply is fixed.", source: "Solana" },
+          { level: "good", title: "No one can freeze your tokens", detail: "The freeze authority has been removed.", source: "Solana" },
+        ].map(U.check).join("")}</ul>
+        <p class="t-small">Example screen. The checks are from Bonk test data saved on 6 Dec 2026.</p></section>
+    </main>`;
+
+  const few = () => `
+    <main class="page">
+      ${U.search({ value: r.token.address })}
+      ${U.tokenLine(r)}
+      <div class="notice" data-level="unknown" role="status">${U.icon("unknown")}<div class="stack">
+        <p class="t-strong">Not enough lookalikes yet</p>
+        <p>We have only 12 past tokens like this at 1 hour old. That is too few to say what usually happens, so we will not guess.</p>
+        <p class="t-small">Example screen: the wording is the real app text; the count of 12 is made up to show the state.</p></div></div>
+    </main>`;
+
+  const views = {
+    home,
+    result: resultView,
+    loading,
+    old,
+    few,
+    error: () => `<main class="page">${U.search({ value: "ESErY96ecyd7seg", state: "error", message: "That does not look like a Solana token address. It should be 32 to 44 letters and numbers." })}</main>`,
+    upstream: () => noticeView("danger", "danger", "CoinGecko did not answer", "Please try again in a minute.", `<p><button class="button is-quiet" type="button">Try again</button></p>`),
+  };
+
+  document.getElementById("app").innerHTML =
+    (new URLSearchParams(location.search).has("bare") ? "" : switcher) + U.nav() + views[view]() + U.footer(r.attribution);
+</script>
+</body>
+</html>

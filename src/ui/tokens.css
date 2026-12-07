@@ -1,0 +1,88 @@
+/* Precedent design tokens. Gate B, 7 Dec 2026.
+   Idea: a weather forecast for new Solana tokens. Sky paper, navy ink, an outcome scale from storm to clear sky.
+   Contrast ratios are measured (WCAG 2.x) and written next to each text colour: on --sky / on --card. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("fonts/archivo-variable.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Surfaces. Never pure white. */
+  --sky: #e8eef3; /* page */
+  --card: #f3f6f9; /* raised areas: verdict, checks */
+  --deep: #d5dfe8; /* shapes only (empty marks, skeleton); never behind text */
+
+  /* Text */
+  --ink: #0f2233; /* 13.84 / 14.93 */
+  --muted: #45596b; /* 6.20 / 6.69 */
+  --line: #8798a8; /* borders of inputs and cards: 2.53 / 2.73, above 1.5 decorative and with a label always next to it */
+
+  /* Outcome scale: one hue per band, each paired with a word and a shape. All pass 4.5 as text. */
+  --wiped: #7a1f3d; /* storm wine   8.59 / 9.26 */
+  --lost: #8a5d0c; /* ochre        4.92 / 5.30 */
+  --held: #5e6a78; /* cloud grey   4.71 / 5.08 */
+  --doubled: #1c6b54; /* teal      5.47 / 5.90 */
+  --moon: #1f5bb8; /* clear blue   5.53 / 5.96 */
+
+  /* Status (checks) reuses the scale so the page speaks one colour language. */
+  --danger: var(--wiped);
+  --caution: var(--lost);
+  --good: var(--doubled);
+  --unknown: var(--held);
+
+  /* Action and focus */
+  --action: var(--ink); /* button fill; text on it is --card at 14.93 */
+  --focus: var(--moon); /* 3 px ring, 5.53 on sky */
+
+  /* Type: one family, two weights, four sizes. Width carries the voice. */
+  --font: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --w-body: 400;
+  --w-strong: 700;
+  --fs-1: 0.875rem; /* 14 px: captions, sources */
+  --fs-2: 1.0625rem; /* 17 px: body, buttons */
+  --fs-3: 1.5rem; /* 24 px: section heads, token name */
+  --fs-4: clamp(2.75rem, 8vw, 4.5rem); /* 44 to 72 px: the forecast number */
+  --lh-tight: 1.05;
+  --lh-head: 1.25;
+  --lh-body: 1.5;
+  --stretch-wide: 125%; /* forecast numbers */
+  --stretch-head: 112%; /* heads */
+  --stretch-body: 100%;
+
+  /* Space: 4 px base */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Shape */
+  --radius: 8px; /* the only radius */
+  --border: 1px solid var(--line);
+  --target: 44px; /* minimum touch target */
+  --measure: 66ch; /* longest line of body text */
+  --page: 72rem; /* widest content */
+
+  /* Motion: only the hero grid fills in, once. Everything else changes instantly. */
+  --hero-step: 12ms; /* delay between marks */
+  --hero-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Breakpoints (used in media queries, kept here as the record):
+   small  < 640 px   one column, 10 x 10 grid at 28 px marks
+   medium 640-1023   one column, wider grid
+   large  >= 1024    verdict left, lookalikes and checks right */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hero-step: 0ms;
+  }
+}

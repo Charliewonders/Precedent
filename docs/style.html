@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precedent: design system (Gate B)</title>
+<link rel="stylesheet" href="../src/ui/tokens.css">
+<link rel="stylesheet" href="../src/ui/components.css">
+<style>
+  main.page { display: grid; gap: var(--s-7); padding-bottom: var(--s-8); }
+  section { display: grid; gap: var(--s-4); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: flex-start; }
+  .swatch { display: grid; gap: var(--s-1); width: 10rem; }
+  .chip { height: var(--s-8); border-radius: var(--radius); border: var(--border); }
+  .demo { display: grid; gap: var(--s-2); }
+  /* Forced states, for this page only, so every state can be seen at once */
+  .button.is-hover { background: var(--moon); border-color: var(--moon); }
+  .button.is-focus, .input.is-focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .button.is-active { transform: translateY(1px); }
+  .input.is-hover { border-color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="sample-result.js"></script>
+<script src="ui-demo.js"></script>
+<script>
+  const U = window.UI, S = window.SAMPLE, v = S.result.verdict;
+  const sw = (name, hex, ratio) => `<div class="swatch"><div class="chip" style="background:var(--${name})"></div><p class="t-strong">${name}</p><p class="t-small">${hex}${ratio ? `<br>${ratio}` : ""}</p></div>`;
+  const btn = (cls, label, extra = "") => `<div class="demo"><button class="button ${cls}" type="button" ${extra}>${U.icon("search")}Check token</button><p class="t-small">${label}</p></div>`;
+  document.getElementById("app").innerHTML = U.nav() + `<main class="page">
+    <section><h1 class="t-forecast">Design system</h1><p class="t-body">Gate B, 7 December 2026. A weather forecast for new Solana tokens: sky paper, navy ink, and an outcome scale from storm to clear sky. Every value below comes from src/ui/tokens.css.</p></section>
+
+    <section><h2 class="t-head">Colour</h2>
+      <div class="row">${sw("sky", "#E8EEF3", "page")}${sw("card", "#F3F6F9", "raised areas")}${sw("deep", "#D5DFE8", "shapes only")}${sw("ink", "#0F2233", "13.8 : 1 on sky")}${sw("muted", "#45596B", "6.2 : 1 on sky")}${sw("line", "#8798A8", "borders, 2.5 : 1")}</div>
+      <h3 class="t-strong">Outcome scale (each also has its own shape)</h3>
+      <div class="row">${sw("wiped", "#7A1F3D", "8.6 : 1")}${sw("lost", "#8A5D0C", "4.9 : 1")}${sw("held", "#5E6A78", "4.7 : 1")}${sw("doubled", "#1C6B54", "5.5 : 1")}${sw("moon", "#1F5BB8", "5.5 : 1, also focus")}</div>
+    </section>
+
+    <section><h2 class="t-head">Type: Archivo, two weights, four sizes</h2>
+      <p class="t-forecast">93%</p><p class="t-small">Size 4, 44 to 72 px, bold, widest. Only the forecast number and the home headline.</p>
+      <p class="t-head">Tokens that looked like this</p><p class="t-small">Size 3, 24 px, bold, wide. Section heads and token name.</p>
+      <p class="t-body">Of 60 Solana tokens that looked like this at 1 hour old, 93% were wiped out within 2 days.</p><p class="t-small">Size 2, 17 px, regular. Body and buttons. Lines stop at 66 characters.</p>
+      <p class="t-small">Size 1, 14 px. Sources, captions, counts.</p>
+    </section>
+
+    <section><h2 class="t-head">Buttons</h2>
+      <div class="row">${btn("", "Default")}${btn("is-hover", "Hover")}${btn("is-focus", "Keyboard focus")}${btn("is-active", "Pressed")}
+      <div class="demo"><button class="button" type="button" aria-busy="true" aria-disabled="true">${U.icon("loading")}Checking</button><p class="t-small">Loading</p></div>
+      <div class="demo"><button class="button" type="button" disabled>${U.icon("search")}Check token</button><p class="t-small">Disabled (dashed, no fading)</p></div>
+      <div class="demo"><button class="button is-quiet" type="button">Try again</button><p class="t-small">Quiet</p></div></div>
+    </section>
+
+    <section><h2 class="t-head">Address field</h2>
+      ${U.search()}
+      ${U.search({ value: "ESErY96ecyd7seg", state: "error", message: "That does not look like a Solana token address. It should be 32 to 44 letters and numbers." })}
+      ${U.search({ value: "ESErY96ecyd7segEnG3aTDiyLAUjwdGNBbw53DkUkgxE", state: "loading" })}
+    </section>
+
+    <section><h2 class="t-head">Status lines: always an icon and words</h2>
+      <ul class="checks">${[
+        { level: "danger", title: "Warning", detail: "Something here can hurt buyers.", source: "Solana or CoinGecko" },
+        { level: "caution", title: "Take care", detail: "Worth knowing before you buy.", source: "Solana or CoinGecko" },
+        { level: "good", title: "Looks fine", detail: "Nothing wrong found here.", source: "Solana or CoinGecko" },
+        { level: "unknown", title: "Not known", detail: "The data is not there, so we say so instead of guessing.", source: "Solana or CoinGecko" },
+      ].map(U.check).join("")}</ul>
+    </section>
+
+    <section><h2 class="t-head">The 100-mark grid and legend</h2>
+      <p class="t-body">Each mark is 1 in 100 lookalikes. Wiped out is a square, lost a falling triangle, held a ring, doubled a rising triangle, up 5 times a solid circle. The grid fills in once, on the home page and on a new result; with reduced motion turned on, it appears at once.</p>
+      ${U.marks(v.bands, { label: "93 in 100 wiped out" })}${U.legend(v.bands, v.count)}
+    </section>
+
+    <section><h2 class="t-head">Lookalike item</h2>
+      <ul class="lookalikes" style="max-width:30rem">${v.examples.map((e) => U.lookalike(e, S.paths[e.pool])).join("")}</ul>
+    </section>
+
+    <section><h2 class="t-head">Notices</h2>
+      <div class="notice" data-level="unknown">${U.icon("unknown")}<div class="stack"><p class="t-strong">Not enough lookalikes yet</p><p>We will not guess with fewer than 20.</p></div></div>
+      <div class="notice" data-level="danger">${U.icon("danger")}<div class="stack"><p class="t-strong">CoinGecko did not answer</p><p>Please try again in a minute.</p></div></div>
+    </section>
+
+    <section><h2 class="t-head">Space, shape, motion</h2>
+      <p class="t-body">Space steps: 4, 8, 12, 16, 24, 32, 48, 64 px. One radius: 8 px. Touch targets: 44 px or more. No shadows, gradients, pills or dividers. Motion: the grid fill only, 12 ms between marks.</p>
+    </section>
+  </main>` + U.footer(S.result.attribution);
+</script>
+</body>
+</html>
