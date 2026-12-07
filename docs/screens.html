@@ -25,6 +25,8 @@
 <body>
 <div id="app"></div>
 <script src="sample-result.js"></script>
+<script src="sample-detail.js"></script>
+<script src="sample-hundred.js"></script>
 <script src="ui-demo.js"></script>
 <script>
   const U = window.UI, S = window.SAMPLE, r = S.result, v = r.verdict;
@@ -46,10 +48,11 @@
           <h1>Every token has a precedent.</h1>
           <p class="t-body">Paste a new Solana token. See how the tokens that looked just like it turned out two days later.</p>
           ${U.search()}
+          <p><a class="button is-quiet" href="?view=result">See an example: Elsa, 1 hour old</a></p>
         </div>
         <figure class="hero-grid" style="margin:0">
-          ${U.marks(BASE, { fill: true, label: "92 in 100 wiped out, 1 in 100 lost most of their value, 7 in 100 roughly held, none doubled or went up 5 times" })}
-          <figcaption class="t-body">Of 24,207 Solana tokens we checked at 1 hour old, <span class="t-strong">92 in 100 were wiped out</span> within 2 days.</figcaption>
+          ${U.heroGrid(window.HUNDRED)}
+          <figcaption class="t-body">100 real Solana tokens, picked evenly from the 24,207 we checked at 1 hour old. <span class="t-strong">2 days later, ${window.HUNDRED.filter((x) => x.band === "wiped").length} were wiped out.</span></figcaption>
         </figure>
       </section>
       <section class="how" id="how" aria-labelledby="how-h">
@@ -62,29 +65,26 @@
       </section>
     </main>`;
 
-  const resultView = () => `
+  const resultView = () => {
+    const f = U.forecastV2(v, window.DETAIL);
+    setTimeout(() => U.wireForecast(document.querySelector(".forecast-v2"), f.items, f.items.findIndex((i) => i.name === "QUBITS")));
+    return `
     <main class="page">
       ${U.search({ value: r.token.address })}
       ${U.tokenLine(r)}
+      ${f.html.replace('class="forecast"', 'class="forecast forecast-v2"')}
       <div class="result">
         <div class="stack" style="gap:var(--s-5)">
-          ${U.forecast(v, { fill: true })}
           ${U.checkSummary(r.checks)}
           ${U.confidenceLine(v, BACKTEST)}
         </div>
-        <div class="stack" style="gap:var(--s-6)">
-          <section class="stack" aria-labelledby="la-h">
-            <h2 class="t-head" id="la-h">Tokens that looked like this</h2>
-            <ul class="lookalikes">${v.examples.map((e) => U.lookalike(e, S.paths[e.pool])).join("")}</ul>
-            <p class="t-small">Dotted line: the 2-day mark.</p>
-          </section>
-          <section class="stack" aria-labelledby="ck-h">
-            <h2 class="t-head" id="ck-h">Safety checks</h2>
-            <ul class="checks">${r.checks.map(U.check).join("")}</ul>
-          </section>
-        </div>
+        <section class="stack" aria-labelledby="ck-h">
+          <h2 class="t-head" id="ck-h">Safety checks</h2>
+          <ul class="checks">${r.checks.map(U.check).join("")}</ul>
+        </section>
       </div>
     </main>`;
+  };
 
   const loading = () => `
     <main class="page" aria-busy="true">

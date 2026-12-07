@@ -459,6 +459,97 @@ a {
   text-decoration: underline;
 }
 
+/* v2 forecast: 60 real tokens you can open, and a 2-day replay */
+.forecast-v2 {
+  display: grid;
+  gap: var(--s-5);
+}
+@media (min-width: 1024px) {
+  .forecast-v2 {
+    grid-template-columns: minmax(0, 1fr) 476px;
+    column-gap: var(--s-7);
+    align-items: start;
+  }
+  .forecast-v2 .forecast-grid {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+}
+.forecast-grid {
+  display: grid;
+  gap: var(--s-4);
+}
+.token-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(var(--target), 1fr));
+  gap: var(--s-1);
+}
+@media (min-width: 640px) {
+  .token-grid {
+    grid-template-columns: repeat(10, var(--target));
+  }
+}
+.tok {
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: var(--s-1);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.tok:hover {
+  border-color: var(--line);
+}
+.tok[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--sky);
+}
+.tok-card {
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-4);
+  background: var(--sky);
+  border-radius: var(--radius);
+}
+.hour-path {
+  width: 100%;
+  height: auto;
+  margin-top: var(--s-2);
+}
+.replay {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s-2) var(--s-4);
+  align-items: center;
+}
+@media (max-width: 639px) {
+  .replay {
+    grid-template-columns: 1fr;
+  }
+}
+.replay-readout {
+  grid-column: 1 / -1;
+  min-height: 2.6em;
+}
+.replay-scrub {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+.replay-range {
+  width: 100%;
+  height: var(--target);
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+@media (max-width: 639px) {
+  .forecast.forecast-v2 {
+    padding: var(--s-4);
+  }
+}
+
 /* Result layout */
 .result {
   display: grid;

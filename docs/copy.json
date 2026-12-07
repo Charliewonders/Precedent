@@ -9,7 +9,7 @@
   "strings": {
     "brand.tagline": "Every token has a precedent.",
     "home.intro": "Paste a new Solana token. See how the tokens that looked just like it turned out two days later.",
-    "home.grid.caption": "Of 24,207 Solana tokens we checked at 1 hour old, 92 in 100 were wiped out within 2 days.",
+    "home.grid.caption": "100 real Solana tokens, picked evenly from the 24,207 we checked at 1 hour old. 2 days later, 90 were wiped out.",
     "how.title": "How it works",
     "how.1": "We read the token. Its age, price moves and trading so far, from CoinGecko.",
     "how.2": "We find its lookalikes. The 60 past tokens that looked most like it at the same age.",
@@ -21,7 +21,7 @@
     "loading.status": "Finding the past tokens that looked like this one. This takes about 5 seconds.",
     "token.line": "1 hour old. Trades on PumpSwap. $42,945 in its main pool.",
     "forecast.label": "Forecast for the next 2 days",
-    "forecast.detail": "Of 60 Solana tokens that looked like this at 1 hour old, 93% wiped out (lost 90% or more, or nobody traded it for a day) within 2 days. None went up 5 times or more.",
+    "forecast.detail": "We found the 60 Solana tokens that looked most like this one at 1 hour old. Within 2 days, 56 were wiped out and 55 stopped trading completely. Tap any of them.",
     "band.wiped": "wiped out",
     "band.lost": "lost most of their value",
     "band.held": "roughly held",
@@ -56,6 +56,18 @@
     "footer.advice": "Not financial advice. How past tokens did does not decide how this one will do.",
     "token.copy.label": "Copy token address",
     "token.share": "Share",
-    "checks.summary": "Safety checks: 1 warning, 3 fine. See them"
+    "checks.summary": "Safety checks: 1 warning, 3 fine. See them",
+    "home.example": "See an example: Elsa, 1 hour old",
+    "replay.play": "Replay the 2 days",
+    "replay.pause": "Pause",
+    "replay.resume": "Keep playing",
+    "replay.again": "Replay again",
+    "replay.readout": "Hour 12: 14 wiped out, 40 stopped trading, 4 lost most of their value, 2 roughly held.",
+    "replay.legend": "stopped trading (only during the replay; after a day with no trades it counts as wiped out)",
+    "card.label": "One of the 60 lookalikes",
+    "fate.trap": "Went up 16 times, then nobody traded it again. A price nobody pays is not a price.",
+    "fate.rose": "Went up 41%, then nobody traded it again after its first hour.",
+    "fate.lostStopped": "Lost 97%, then trading stopped.",
+    "grid.label": "The 60 past tokens that looked like this one. Use arrow keys to move, Enter to open."
   }
 }

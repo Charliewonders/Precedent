@@ -105,6 +105,7 @@ function pathSvg(points, band) {
 /** What happened to one lookalike, in words. Abandoned tokens never show a fake "-0%". */
 function outcomeWords(e, points) {
   const lastTradeH = points && points.length ? (points.at(-1)[0] - points[0][0]) / 3600 : 0;
+  if (e.band === "wiped" && e.change >= 0.5) return `Went up ${(1 + e.change).toFixed(1)} times, then nobody traded it again.`;
   if (e.band === "wiped" && e.change > -0.9) {
     const hrs = Math.max(1, Math.round(lastTradeH));
     const when = lastTradeH < 1 ? "in its first hour" : `after about ${hrs} hour${hrs === 1 ? "" : "s"}`;
@@ -235,3 +236,170 @@ function confidenceLine(v, backtest) {
 }
 
 window.UI = { checkSummary, BANDS, BAND_LABEL, BAND_DEFINE, markSvg, icon, toHundred, marks, legend, pathSvg, outcomeWords, lookalike, check, nav, search, footer, tokenLine, forecast, confidenceLine };
+
+// ---------- Gate B v2: every mark is a real token, tappable, with a 2-day replay ----------
+
+const STATE_OF = { w: "wiped", l: "lost", h: "held", d: "doubled", m: "moon" };
+const hrs = (h) => { const n = Math.max(1, Math.round(h)); return `${n} hour${n === 1 ? "" : "s"}`; };
+const times = (r) => (r >= 10 ? Math.round(r) : r.toFixed(1)).toString();
+
+/** State of one lookalike at hour t: its band so far, or "stopped" between its last trade and a day of silence. */
+function stateAt(item, t) {
+  if (t >= 48) return item.band; // the last frame always equals the verdict
+  const s = STATE_OF[item.states[t]];
+  if (s !== "wiped" && item.lastTradeH < 47 && t > item.lastTradeH + 1) return "stopped";
+  return s;
+}
+
+function stateSvg(state) {
+  if (state === "stopped") return `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="2" fill="none" stroke="var(--wiped)" stroke-width="3"/></svg>`;
+  return markSvg(state);
+}
+
+/** What happened to one lookalike, in words, from its real hourly prices. */
+function fate(item) {
+  const end = item.ratio[item.ratio.length - 1];
+  const stopped = item.lastTradeH < 47;
+  if (stopped) {
+    if (end >= 1.5) return `Went up ${times(end)} times, then nobody traded it again. A price nobody pays is not a price.`;
+    if (end <= 0.1) return `Lost ${Math.round((1 - end) * 100)}%, then trading stopped.`;
+    if (end >= 1.05) return `Went up ${Math.round((end - 1) * 100)}%, then nobody traded it again${item.lastTradeH < 1 ? " after its first hour" : ""}.`;
+    if (item.lastTradeH < 1) return "Trading stopped in its first hour. Nobody traded it again.";
+    return end < 0.95
+      ? `Fell ${Math.round((1 - end) * 100)}%, then trading stopped after about ${hrs(item.lastTradeH)}.`
+      : `Trading stopped after about ${hrs(item.lastTradeH)}.`;
+  }
+  if (end < 1) return `Lost ${Math.round((1 - end) * 100)}% in 2 days.`;
+  if (end < 2) return `Up ${Math.round((end - 1) * 100)}% in 2 days.`;
+  return `${times(end)} times the price in 2 days.`;
+}
+
+/** Hourly price path over 48 hours, log scale; dotted where nobody traded. */
+function hourPath(item, { w = 280, h = 72 } = {}) {
+  const ys = item.ratio.map((r) => Math.log(Math.max(r, 1e-9)));
+  const lo = Math.min(...ys, 0), hi = Math.max(...ys, 0);
+  const x = (t) => 4 + (t / 48) * (w - 8);
+  const y = (v) => (hi === lo ? h / 2 : 6 + (1 - (v - lo) / (hi - lo)) * (h - 12));
+  const live = Math.min(48, Math.max(1, Math.ceil(item.lastTradeH + 0.25)));
+  const pts = ys.map((v, t) => `${x(t).toFixed(1)} ${y(v).toFixed(1)}`);
+  const solid = "M" + pts.slice(0, live + 1).join("L");
+  const dotted = live < 48 ? `<path d="M${pts[live]}L${pts[48]}" stroke="var(--${item.band})" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>` : "";
+  const base = `<path d="M4 ${y(0).toFixed(1)}H${w - 4}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  const tag = (t, label, anchor) => `<text x="${x(t)}" y="${h + 14}" font-size="12" fill="var(--muted)" text-anchor="${anchor}">${label}</text>`;
+  return `<svg class="hour-path" viewBox="0 0 ${w} ${h + 18}" aria-hidden="true">${base}${dotted}<path d="${solid}" fill="none" stroke="var(--${item.band})" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(0)}" cy="${y(ys[0])}" r="3.5" fill="var(--ink)"/>${tag(0, "at 1 hour old", "start")}${tag(48, "2 days later", "end")}</svg>`;
+}
+
+const ORDER = ["wiped", "lost", "held", "doubled", "moon"];
+function sortWorstFirst(items) {
+  return [...items].sort((a, b) => ORDER.indexOf(a.band) - ORDER.indexOf(b.band) || a.ratio[48] - b.ratio[48]);
+}
+
+/** The 60 real lookalikes as one keyboard-friendly set of buttons. */
+function tokenGrid(items) {
+  return `<div class="token-grid" role="group" aria-label="The ${items.length} past tokens that looked like this one. Use arrow keys to move, Enter to open.">${items
+    .map((it, i) => `<button type="button" class="mark tok" data-i="${i}" tabindex="${i === 0 ? 0 : -1}" aria-pressed="false" aria-label="${esc(it.name)}: ${BAND_LABEL[it.band]}">${stateSvg(it.band)}</button>`)
+    .join("")}</div>`;
+}
+
+function tokenCard(item, i, total) {
+  return `<p class="t-small">One of the ${total} lookalikes</p>
+    <p class="t-head">${esc(item.name)}</p>
+    <p class="outcome status"><span class="icon" aria-hidden="true">${markSvg(item.band)}</span><span><span class="t-strong">${BAND_LABEL[item.band]}.</span> ${esc(fate(item))}</span></p>
+    ${hourPath(item)}`;
+}
+
+/** Wire the grid (select, arrow keys) and the replay (play, scrub). Returns nothing; all state lives in the DOM. */
+function wireForecast(root, items, startIndex) {
+  const marks = [...root.querySelectorAll(".tok")];
+  const card = root.querySelector(".tok-card");
+  const cols = () => getComputedStyle(root.querySelector(".token-grid")).gridTemplateColumns.split(" ").length;
+  const select = (i, focus) => {
+    marks.forEach((m, j) => { m.setAttribute("aria-pressed", String(i === j)); m.tabIndex = i === j ? 0 : -1; });
+    card.innerHTML = tokenCard(items[i], i, items.length);
+    if (focus) marks[i].focus();
+  };
+  marks.forEach((m, i) => {
+    m.addEventListener("click", () => select(i, false));
+    m.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols(), ArrowUp: -cols(), Home: -i, End: items.length - 1 - i }[e.key];
+      if (step === undefined) return;
+      e.preventDefault();
+      select(Math.min(items.length - 1, Math.max(0, i + step)), true);
+    });
+  });
+  select(startIndex, false);
+
+  const range = root.querySelector(".replay-range");
+  const play = root.querySelector(".replay-play");
+  const readout = root.querySelector(".replay-readout");
+  const show = (t) => {
+    const n = {};
+    marks.forEach((m, i) => {
+      const s = stateAt(items[i], t);
+      n[s] = (n[s] || 0) + 1;
+      if (m.dataset.state !== s) { m.dataset.state = s; m.innerHTML = stateSvg(s); }
+    });
+    const words = { wiped: "wiped out", stopped: "stopped trading", lost: "lost most of their value", held: "roughly held", doubled: "doubled or better", moon: "up 5 times or more" };
+    readout.textContent = `${t === 0 ? "At the start" : t === 48 ? "2 days later" : `Hour ${t}`}: ${["wiped", "stopped", "lost", "held", "doubled", "moon"].filter((k) => n[k]).map((k) => `${n[k]} ${words[k]}`).join(", ")}.`;
+    range.value = String(t);
+    range.setAttribute("aria-valuetext", readout.textContent);
+  };
+  let timer = null;
+  const stop = (label) => { clearInterval(timer); timer = null; play.innerHTML = `${playIcon}${label}`; };
+  range.addEventListener("input", () => { if (timer) stop("Replay the 2 days"); show(Number(range.value)); });
+  play.addEventListener("click", () => {
+    if (timer) return stop("Keep playing");
+    let t = Number(range.value) >= 48 ? 0 : Number(range.value);
+    play.innerHTML = `${pauseIcon}Pause`;
+    show(t);
+    timer = setInterval(() => { t++; show(t); if (t >= 48) stop("Replay again"); }, 125);
+  });
+  show(48);
+}
+const playIcon = `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>`;
+const pauseIcon = `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z" fill="currentColor"/></svg>`;
+
+/** The v2 forecast block: number, short sentence, 60 real tokens, replay, the open token. */
+function forecastV2(v, d) {
+  const items = sortWorstFirst(d.items);
+  const n = (b) => items.filter((i) => i.band === b).length;
+  const stopped = items.filter((i) => i.lastTradeH < 47).length;
+  const top = v.bands.reduce((a, b) => (b.share > a.share ? b : a));
+  return {
+    items,
+    html: `<section class="forecast" aria-labelledby="fc-h">
+    <div class="stack" style="gap:var(--s-2)">
+      <h2 id="fc-h" class="t-small">Forecast for the next 2 days</h2>
+      <p class="t-forecast forecast-number" data-band="${top.band}">${pct(top.share)}</p>
+      <p class="t-head">${BAND_LABEL[top.band]}</p>
+    </div>
+    <p class="t-body">We found the ${items.length} Solana tokens that looked most like this one at 1 hour old. Within 2 days, <span class="t-strong">${n("wiped")} were wiped out</span> and ${stopped} stopped trading completely. Tap any of them.</p>
+    <div class="forecast-grid">
+      ${tokenGrid(items)}
+      <div class="tok-card stack" aria-live="polite"></div>
+    </div>
+    <div class="replay">
+      <button class="button is-quiet replay-play" type="button">${playIcon}Replay the 2 days</button>
+      <label class="replay-scrub"><span class="visually-hidden">Hour</span><input class="replay-range" type="range" min="0" max="48" step="1" value="48"></label>
+      <p class="replay-readout t-small"></p>
+    </div>
+    ${legendV2(items)}
+  </section>`,
+  };
+}
+
+function legendV2(items) {
+  const n = (b) => items.filter((i) => i.band === b).length;
+  return `<ul class="legend">${ORDER.map((b) => `<li><span class="mark">${markSvg(b)}</span><span class="count">${n(b)}</span><span>${BAND_LABEL[b]}</span></li>`).join("")}
+    <li><span class="mark">${stateSvg("stopped")}</span><span class="count"></span><span>stopped trading <span class="t-small" style="white-space:normal">(only during the replay; after a day with no trades it counts as wiped out)</span></span></li></ul>`;
+}
+
+/** Home hero: 100 real tokens, not abstract marks. */
+function heroGrid(hundred) {
+  const sorted = sortWorstFirstBand(hundred);
+  return `<ul class="marks is-filling" role="img" aria-label="100 real Solana tokens: ${hundred.filter((h) => h.band === "wiped").length} wiped out within 2 days">${sorted
+    .map((h, i) => `<li class="mark" style="--i:${i}">${markSvg(h.band)}</li>`).join("")}</ul>`;
+}
+const sortWorstFirstBand = (xs) => [...xs].sort((a, b) => ORDER.indexOf(a.band) - ORDER.indexOf(b.band));
+
+Object.assign(window.UI, { fate, hourPath, tokenGrid, forecastV2, wireForecast, heroGrid, stateAt });

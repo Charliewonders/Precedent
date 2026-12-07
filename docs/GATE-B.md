@@ -16,6 +16,28 @@
 
 A weather forecast for new Solana tokens. People already trust "70% chance of rain" without a lecture on meteorology. Precedent says "93% wiped out" the same way, then shows the 100 marks behind the number.
 
+## Award-level pass (your bar: "world class, what an award-winning designer would do")
+
+My honest verdict on the first version: it was clean, accessible and correct, about what a strong product team would ship. An awards jury would still have found it static. The odds were abstract ("1 in 100"), and there was nothing to touch. Here is what changed:
+
+1. **Every mark is a real token.** The forecast grid now shows the 60 actual past tokens that looked like Elsa. Each one is a button. Tap or use the arrow keys to open its name, its real price path over 2 days, and one plain sentence about its fate. The open token starts on QUBITS: it showed 16 times its price an hour later, and then nobody ever traded it again. "A price nobody pays is not a price." 8 of the 60 lookalikes did this. It is the trap new buyers fall into, and no other tool shows it.
+2. **Replay the 2 days.** A Play button and an hour slider replay what happened to the 60, hour by hour. At hour 12 there are 14 wiped out and 40 hollow squares that have stopped trading. By the end it is 56 wiped out, 3 lost, 1 held, exactly the verdict. It runs only when you press Play, so the motion rule still holds.
+3. **The home page shows real tokens too.** The hero is 100 real tokens picked evenly from the 24,207 we checked (90 were wiped out), not a rounded statistic. "See an example" takes a first-time visitor to a real result in one tap, with no address needed.
+
+**How I checked the data:** `npm run sample:detail` rebuilds the 60 lookalikes with the same engine call at the same moment as the saved result. It stops if the counts differ from the saved verdict. They match exactly (56, 3, 1), and all 60 replays end on the right outcome.
+
+**Tested in the browser:**
+
+- The arrow keys move between tokens and open them.
+- Scrubbing shows the right counts at each hour.
+- Play runs to the end and turns into "Replay again".
+- No script errors.
+- Every token button is 44 px or more, including 6 columns on a phone.
+
+Screenshots of the replay at hours 12 and 26: `docs/gate-b/replay-hour12-1280.png` and `replay-hour26-1280.png`.
+
+**Still honest weak points:** it has not been tried with a screen reader yet (that is in the Gate D audit). The grid has a spoken label, and each token says its name and outcome.
+
 ## Real data, nothing invented
 
 The result screen is a live token checked on 7 Dec 2026: **Elsa (ELSA)**, 1.2 hours old, on PumpSwap, with $42,945 in its main pool. Of its 60 closest lookalikes, 56 were wiped out, 3 lost most of their value, 1 roughly held. The three example lookalikes, their price paths and the four safety checks are all real API output (`docs/sample-result.json`, made by `npm run sample`). The home grid uses the real base rate from 24,207 tokens. The confidence line uses the real backtest (said 80% or more, 95% were wiped out). Two state screens use made-up values, and both say so on the screen: the "too few" count of 12, and Bonk's age.
@@ -76,7 +98,7 @@ Home, result, loading, too old, too few, bad address and CoinGecko down, each at
 
 The voice is a calm weather forecaster. It gives the odds and how sure we are, with no hype, no slang and no emoji. When we don't know, it says so.
 
-`npm run readability` checks all 50 strings. **The whole deck reads at grade 2.6** (target: 8 or lower). The hardest string was "CoinGecko has no Solana trading data for this token." (grade 8.9). It now reads "CoinGecko has no trades for this token on Solana.", changed in the API too. The check also fails the build on an em dash, crypto slang or emoji.
+`npm run readability` checks all 62 strings. **The whole deck reads at grade 2.6** (target: 8 or lower). The hardest string was "CoinGecko has no Solana trading data for this token." (grade 8.9). It now reads "CoinGecko has no trades for this token on Solana.", changed in the API too. The check also fails the build on an em dash, crypto slang or emoji.
 
 ## Measurements
 
