@@ -1,0 +1,258 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+body{font:11pt/1.5 "Segoe UI",Arial,sans-serif;color:#1f1f1f;margin:0}
+h1{font-size:20pt}h2{font-size:15pt;margin-top:22pt}h3{font-size:12.5pt}
+table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:9.5pt}th,td{border:1px solid #bbb;padding:4pt 6pt;text-align:left;vertical-align:top}th{background:#eee}
+code{font-family:Consolas,monospace;font-size:9.5pt}img{max-width:100%;border:1px solid #ccc}
+</style></head><body><h1>Precedent: Gate B (design system, components, key screens, copy)</h1>
+<p>7 December 2026. Covers phases 3 and 4 of the master build brief. Nothing here is built into the app yet; Gate C does that, reusing these files as they are.</p>
+<h2>What to open</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>docs/screens.html</code></td>
+<td>The key screens with real data. Buttons at the top switch between home, result, loading, too old, too few, bad address and CoinGecko down.</td>
+</tr>
+<tr>
+<td><code>docs/style.html</code></td>
+<td>The design system: colours, type, every button and field state, status lines, grid, lookalike item, notices.</td>
+</tr>
+<tr>
+<td><code>docs/gate-b/*.png</code></td>
+<td>Screenshots of all of the above at 360 px (phone) and 1280 px (laptop).</td>
+</tr>
+<tr>
+<td><code>src/ui/tokens.css</code>, <code>src/ui/components.css</code></td>
+<td>The tokens and components. The app will import these.</td>
+</tr>
+<tr>
+<td><code>docs/copy.json</code></td>
+<td>Every string in the product, plus the voice guide.</td>
+</tr>
+</tbody></table>
+<h2>The idea in one line</h2>
+<p>A weather forecast for new Solana tokens. People already trust &quot;70% chance of rain&quot; without a lecture on meteorology. Precedent says &quot;93% wiped out&quot; the same way, then shows the 100 marks behind the number.</p>
+<h2>Award-level pass (your bar: &quot;world class, what an award-winning designer would do&quot;)</h2>
+<p>My honest verdict on the first version: it was clean, accessible and correct, about what a strong product team would ship. An awards jury would still have found it static. The odds were abstract (&quot;1 in 100&quot;), and there was nothing to touch. Here is what changed:</p>
+<ol>
+<li><strong>Every mark is a real token.</strong> The forecast grid now shows the 60 actual past tokens that looked like Elsa. Each one is a button. Tap or use the arrow keys to open its name, its real price path over 2 days, and one plain sentence about its fate. The open token starts on QUBITS: it showed 16 times its price an hour later, and then nobody ever traded it again. &quot;A price nobody pays is not a price.&quot; 8 of the 60 lookalikes did this. It is the trap new buyers fall into, and no other tool shows it.</li>
+<li><strong>Replay the 2 days.</strong> A Play button and an hour slider replay what happened to the 60, hour by hour. At hour 12 there are 14 wiped out and 40 hollow squares that have stopped trading. By the end it is 56 wiped out, 3 lost, 1 held, exactly the verdict. It runs only when you press Play, so the motion rule still holds.</li>
+<li><strong>The home page shows real tokens too.</strong> The hero is 100 real tokens picked evenly from the 24,207 we checked (90 were wiped out), not a rounded statistic. &quot;See an example&quot; takes a first-time visitor to a real result in one tap, with no address needed.</li>
+</ol>
+<p><strong>How I checked the data:</strong> <code>npm run sample:detail</code> rebuilds the 60 lookalikes with the same engine call at the same moment as the saved result. It stops if the counts differ from the saved verdict. They match exactly (56, 3, 1), and all 60 replays end on the right outcome.</p>
+<p><strong>Tested in the browser:</strong></p>
+<ul>
+<li>The arrow keys move between tokens and open them.</li>
+<li>Scrubbing shows the right counts at each hour.</li>
+<li>Play runs to the end and turns into &quot;Replay again&quot;.</li>
+<li>No script errors.</li>
+<li>Every token button is 44 px or more, including 6 columns on a phone.</li>
+</ul>
+<p>Screenshots of the replay at hours 12 and 26: <code>docs/gate-b/replay-hour12-1280.png</code> and <code>replay-hour26-1280.png</code>.</p>
+<p><strong>Still honest weak points:</strong> it has not been tried with a screen reader yet (that is in the Gate D audit). The grid has a spoken label, and each token says its name and outcome.</p>
+<h2>Human touch (your hard rule: never generic)</h2>
+<p><strong>The &quot;would a template make this?&quot; test, on every element:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Verdict</th>
+<th>What it is now</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Forecast grid of 60 real tokens you can tap</td>
+<td>passes</td>
+<td>The signature: drawn from the product&#39;s own world, and no template has it</td>
+</tr>
+<tr>
+<td>2-day replay</td>
+<td>passes</td>
+<td>The memorable moment: watching the hollow squares appear as tokens stop trading</td>
+</tr>
+<tr>
+<td>QUBITS: &quot;A price nobody pays is not a price.&quot;</td>
+<td>passes</td>
+<td>Microcopy only this product could say</td>
+</tr>
+<tr>
+<td>Home grid of 100 real tokens</td>
+<td>passes</td>
+<td>Real names behind every mark</td>
+</tr>
+<tr>
+<td>&quot;How it works&quot; as three numbered columns</td>
+<td><strong>failed</strong></td>
+<td>Redrawn by hand: one ring (the token at 1 hour old), a hand-drawn arrow, Elsa&#39;s real 60 lookalikes as they looked then (all fine), another arrow, the same 60 two days later (56 wiped out). It tells the whole product in one picture, with real data.</td>
+</tr>
+<tr>
+<td>Loading state with grey skeleton bars</td>
+<td><strong>failed</strong></td>
+<td>Now 60 dotted empty squares, the places the lookalikes will fill, with &quot;--%&quot; and &quot;Looking through 24,207 past Solana tokens for the 60 that looked most like this one.&quot;</td>
+</tr>
+<tr>
+<td>&quot;Check token&quot; button</td>
+<td><strong>failed</strong></td>
+<td>&quot;Get the forecast&quot;. While it works, it says &quot;Forecasting&quot;.</td>
+</tr>
+<tr>
+<td>A smiley face I first drew for &quot;your token&quot;</td>
+<td><strong>failed my own review</strong></td>
+<td>It read as an emoji. Replaced with the token&#39;s own symbol (a ring) and a hand-written &quot;1 hour old&quot; label.</td>
+</tr>
+<tr>
+<td>Safety checks, token header, footer</td>
+<td>pass</td>
+<td>Plain on purpose. They carry facts, and the grid carries the personality.</td>
+</tr>
+</tbody></table>
+<p><strong>The human touch, stated:</strong> a weather forecaster&#39;s voice, a visual language of storm-to-clear-sky shapes where every shape is a real token, hand-drawn arrows that are a little uneven on purpose, and one sentence people will remember: &quot;A price nobody pays is not a price.&quot;</p>
+<h2>Real data, nothing invented</h2>
+<p>The result screen is a live token checked on 7 Dec 2026: <strong>Elsa (ELSA)</strong>, 1.2 hours old, on PumpSwap, with $42,945 in its main pool. Of its 60 closest lookalikes, 56 were wiped out, 3 lost most of their value, 1 roughly held. The three example lookalikes, their price paths and the four safety checks are all real API output (<code>docs/sample-result.json</code>, made by <code>npm run sample</code>). The home grid uses the real base rate from 24,207 tokens. The confidence line uses the real backtest (said 80% or more, 95% were wiped out). Two state screens use made-up values, and both say so on the screen: the &quot;too few&quot; count of 12, and Bonk&#39;s age.</p>
+<h2>What the best apps in the category do (checked 7 Dec 2026)</h2>
+<p>Your new rule asks for a Mobbin search before each design gate. Mobbin refused: &quot;Mobbin MCP requires a paid plan.&quot; So I opened the category leaders&#39; live pages for the same token, Elsa, and compared them with these screens:</p>
+<ul>
+<li><strong>RugCheck</strong> (rugcheck.xyz/tokens/ESErY96e...kgxE): a dark page with a &quot;Score 65, DANGER&quot; dial, red and yellow striped risk tags, and a gambling ad that covers the phone screen.</li>
+<li><strong>GeckoTerminal</strong> (geckoterminal.com, the Elsa/SOL pool on PumpSwap): very dense numbers, and a &quot;Score 60&quot; with no explanation.</li>
+<li><strong>DEX Screener</strong> showed a bot check, so I skipped it. <strong>Birdeye</strong> loaded a blank page.</li>
+</ul>
+<p><strong>What this proves for us:</strong> two leading tools give the same token two different scores, 65 and 60. Neither says what usually happens next. That gap is exactly what Precedent fills, and it makes a strong line for the pitch.</p>
+<p><strong>Three things they do better, now added:</strong></p>
+<ol>
+<li>The token&#39;s picture, plus a copyable short address (ESEr...kgxE). Scam copies reuse famous names, so seeing the picture and address helps people check it is the right token.</li>
+<li>The risks summed up at the top. A new line under the forecast reads &quot;Safety checks: 1 warning, 3 fine&quot; and jumps to the full list. On a phone, the warning used to sit below a long scroll.</li>
+<li>A Share button, which Gate A flow F2 needs.</li>
+</ol>
+<p><strong>A fact for the demo:</strong> a few hours after our check, both tools show Elsa&#39;s pool liquidity at $0. Its lookalikes predicted that.</p>
+<h2>Design system</h2>
+<p><strong>Colour.</strong> Sky paper <code>#E8EEF3</code>, a slightly lighter card <code>#F3F6F9</code> (never pure white), and navy ink <code>#0F2233</code>. The outcome scale runs from storm to clear sky: wine (wiped out), ochre (lost), cloud grey (held), teal (doubled) and blue (up 5 times). Safety checks reuse the same colours, so the page speaks one colour language.</p>
+<p><strong>Measured contrast</strong> (WCAG, text on sky / on card): ink 13.8 / 14.9, muted 6.2 / 6.7, wiped 8.6 / 9.3, lost 4.9 / 5.3, held 4.7 / 5.1, doubled 5.5 / 5.9, moon 5.5 / 6.0. Every text colour passes AA (4.5). The deeper tint <code>#D5DFE8</code> fails for two colours, so it is used only for shapes, never behind text.</p>
+<p><strong>Never colour alone.</strong> Each outcome also has its own shape: square, falling triangle, ring, rising triangle, solid circle. Each safety check pairs an icon with words such as &quot;Warning&quot; or &quot;Looks fine&quot;. A colour-blind user, or a grey printout, still reads everything.</p>
+<p><strong>Type.</strong> Archivo only (open licence, bundled in <code>src/ui/fonts</code>). Two weights: 400 and 700. Four sizes as tokens: 14, 17, 24, and 44 to 72 px. The font&#39;s width axis carries the voice: the forecast number is set at its widest, heads slightly wide, body at normal width.</p>
+<p><strong>Shape and space.</strong> One radius, 8 px. Space steps on a 4 px base: 4, 8, 12, 16, 24, 32, 48, 64. Touch targets are 44 px or more. No shadows, gradients, pills, dividers, all-caps labels or emoji.</p>
+<p><strong>Motion.</strong> Only one thing moves. The 100 marks fill in once, 12 ms apart, when a forecast appears. With &quot;reduce motion&quot; switched on, they appear at once. The loading skeleton does not shimmer.</p>
+<h2>Components and their states</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>States shown</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Button</td>
+<td>default, hover, keyboard focus (3 px blue ring), pressed, loading (&quot;Checking&quot;, stays filled), disabled (dashed outline, not faded), quiet</td>
+</tr>
+<tr>
+<td>Address field</td>
+<td>empty, filled, error (red 2 px border, icon and message tied to the field for screen readers), busy</td>
+</tr>
+<tr>
+<td>100-mark grid</td>
+<td>static, filling (hero), reduced motion. It has a spoken label such as &quot;93 in 100 wiped out, 5 in 100 lost...&quot;</td>
+</tr>
+<tr>
+<td>Legend</td>
+<td>counts per 100, plus the raw count (&quot;56 of 60&quot;)</td>
+</tr>
+<tr>
+<td>Status line</td>
+<td>warning, take care, looks fine, not known</td>
+</tr>
+<tr>
+<td>Lookalike item</td>
+<td>traded to the end, fell then stopped, stopped in the first hour. A dotted line shows &quot;nobody traded it&quot;, so abandoned tokens never show a fake &quot;-0%&quot;.</td>
+</tr>
+<tr>
+<td>Notice</td>
+<td>not known (too old, too few, no pool), error with a retry button</td>
+</tr>
+<tr>
+<td>Skeleton</td>
+<td>static blocks in the shape of the result</td>
+</tr>
+<tr>
+<td>Token header</td>
+<td>picture (or first letter if there is none), name, age and pool, copy-address button, Share</td>
+</tr>
+<tr>
+<td>Check summary</td>
+<td>one line under the forecast, linking to the checks</td>
+</tr>
+<tr>
+<td>Nav, footer</td>
+<td>wordmark, &quot;How it works&quot;, CoinGecko attribution link, not-financial-advice line</td>
+</tr>
+</tbody></table>
+<h2>Key screens</h2>
+<p>Home, result, loading, too old, too few, bad address and CoinGecko down, each at 360 and 1280 px. That is 14 screenshots, plus the style page at both widths.</p>
+<h2>Copy</h2>
+<p>The voice is a calm weather forecaster. It gives the odds and how sure we are, with no hype, no slang and no emoji. When we don&#39;t know, it says so.</p>
+<p><code>npm run readability</code> checks all 62 strings. <strong>The whole deck reads at grade 2.6</strong> (target: 8 or lower). The hardest string was &quot;CoinGecko has no Solana trading data for this token.&quot; (grade 8.9). It now reads &quot;CoinGecko has no trades for this token on Solana.&quot;, changed in the API too. The check also fails the build on an em dash, crypto slang or emoji.</p>
+<h2>Measurements</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Horizontal scroll at 360 and 1280 px, all 8 pages</td>
+<td>none (scroll width equals the window width every time)</td>
+</tr>
+<tr>
+<td>Controls under 44 px (buttons, fields, nav and footer links)</td>
+<td>none found on any screen</td>
+</tr>
+<tr>
+<td>Font actually loaded</td>
+<td>yes, Archivo on every screen</td>
+</tr>
+<tr>
+<td>Script errors in the browser</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Text contrast</td>
+<td>all at 4.7 or higher (AA needs 4.5)</td>
+</tr>
+<tr>
+<td>Banned patterns (em dash, Inter, Geist, monospace, shadows, gradients, all caps, stray radii)</td>
+<td>none found</td>
+</tr>
+<tr>
+<td>Tests and typecheck</td>
+<td>40 of 40 pass, types clean</td>
+</tr>
+</tbody></table>
+<p>Fixed while reviewing my own screenshots:</p>
+<ul>
+<li>Abandoned lookalikes drew as thin slivers. They now show a dotted &quot;no trades&quot; line to the 2-day mark.</li>
+<li>&quot;1 hours&quot; now reads &quot;1 hour&quot;.</li>
+<li>The footer sat outside the page margin.</li>
+<li>On phones, the legend counts and lookalike cards wrapped badly.</li>
+<li>The placeholder was cut off.</li>
+<li>The loading button looked disabled.</li>
+<li>The font path was over Windows&#39; 260-character limit, so the font is now bundled in the repo.</li>
+</ul>
+<h2>Honest weak points</h2>
+<ul>
+<li><strong>93% is the answer for almost every token.</strong> About 92% of all new tokens get wiped out, so most results will look alike. The value is in the rare token whose lookalikes did better, and in the grid making 92 in 100 feel real. The demo should show one &quot;held&quot; or &quot;doubled&quot; token next to Elsa. I will look for one live during Gate C.</li>
+<li><strong>The detail sentence is long</strong> (36 words, because it explains &quot;wiped out&quot; in brackets). The legend already explains it. I suggest dropping the brackets in Gate C; it is one line in <code>src/engine/outcome.ts</code>.</li>
+<li><strong>Lookalike names are joke tickers</strong> (YMCMB, JORDGLOB). That is the real market. I would keep them, because they make the point.</li>
+<li><strong>Not yet checked with a screen reader</strong> (NVDA). That is in the Gate D audits.</li>
+</ul>
+<h2>Decisions for you</h2>
+<ol>
+<li><strong>Approve this look</strong> (colours, Archivo, grid as the hero)? My pick: yes.</li>
+<li><strong>Night theme:</strong> skip it for the hackathon. One polished theme beats two rushed ones. My pick: skip.</li>
+<li><strong>Hero motion:</strong> keep the one grid fill as the only motion. My pick: yes, as built.</li>
+<li><strong>Shorter detail sentence</strong> (drop the bracket): my pick: yes.</li>
+</ol>
+<p>Ready for approval?</p>
+<h2>Screens</h2><p>screen-result-1280.png</p><img src="file:///C:/Users/USER/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ca953706-39f4-4470-9b03-2b0420f2b922/8f13be62-6b3c-4b47-87e9-7473f83c7d09/scratch-2026-12-02-037904/hackathons/03-precedent/docs/gate-b/screen-result-1280.png" style="page-break-inside:avoid"><p>replay-hour12-1280.png</p><img src="file:///C:/Users/USER/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ca953706-39f4-4470-9b03-2b0420f2b922/8f13be62-6b3c-4b47-87e9-7473f83c7d09/scratch-2026-12-02-037904/hackathons/03-precedent/docs/gate-b/replay-hour12-1280.png" style="page-break-inside:avoid"><p>screen-home-1280.png</p><img src="file:///C:/Users/USER/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ca953706-39f4-4470-9b03-2b0420f2b922/8f13be62-6b3c-4b47-87e9-7473f83c7d09/scratch-2026-12-02-037904/hackathons/03-precedent/docs/gate-b/screen-home-1280.png" style="page-break-inside:avoid"><p>screen-result-360.png</p><img src="file:///C:/Users/USER/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ca953706-39f4-4470-9b03-2b0420f2b922/8f13be62-6b3c-4b47-87e9-7473f83c7d09/scratch-2026-12-02-037904/hackathons/03-precedent/docs/gate-b/screen-result-360.png" style="page-break-inside:avoid"><p>screen-loading-360.png</p><img src="file:///C:/Users/USER/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ca953706-39f4-4470-9b03-2b0420f2b922/8f13be62-6b3c-4b47-87e9-7473f83c7d09/scratch-2026-12-02-037904/hackathons/03-precedent/docs/gate-b/screen-loading-360.png" style="page-break-inside:avoid"><p>style-1280.png</p><img src="file:///C:/Users/USER/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/scratch-workspaces/ca953706-39f4-4470-9b03-2b0420f2b922/8f13be62-6b3c-4b47-87e9-7473f83c7d09/scratch-2026-12-02-037904/hackathons/03-precedent/docs/gate-b/style-1280.png" style="page-break-inside:avoid"></body></html>

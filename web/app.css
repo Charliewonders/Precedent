@@ -1,0 +1,25 @@
+/* Screen-level layout for the app (moved from docs/screens.html). Components live in src/ui. */
+.hero { display: grid; gap: var(--s-6); padding: var(--s-6) 0 var(--s-7); }
+.hero h1 { font-size: var(--fs-4); font-weight: var(--w-strong); font-stretch: var(--stretch-wide); line-height: var(--lh-tight); max-width: 12ch; }
+.hero-grid { display: grid; gap: var(--s-4); align-content: start; }
+@media (min-width: 1024px) {
+  .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-7); align-items: center; padding-top: var(--s-7); }
+  .hero .marks { max-width: 26rem; }
+}
+.how { display: grid; gap: var(--s-5); padding: var(--s-6) 0; }
+main.page { display: grid; gap: var(--s-6); padding-bottom: var(--s-6); }
+#main-content:focus { outline: none; }
+.skip {
+  position: absolute;
+  left: var(--s-4);
+  top: -100px;
+  min-height: var(--target);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--s-2) var(--s-4);
+  background: var(--ink);
+  color: var(--card);
+  border-radius: var(--radius);
+  z-index: 1;
+}
+.skip:focus { top: var(--s-2); }

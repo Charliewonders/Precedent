@@ -6,3 +6,4 @@ dist/
 data/*.jsonl
 data/*.json
 *.log
+.claude/

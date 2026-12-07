@@ -205,7 +205,7 @@ test("counts lookalikes that stopped trading and says so", () => {
   }));
   const s = summarize(list, 1);
   assert.equal(s.stopped, 55);
-  assert.match(s.detail, /Within 2 days, 56 were wiped out and 55 stopped trading completely./);
+  assert.match(s.detail, /Within 2 days, 56 were wiped out, and 55 of them stopped trading completely./);
 });
 
 test("replay ends on the final band and shows stopped tokens in between", () => {

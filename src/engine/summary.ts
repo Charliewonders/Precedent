@@ -19,6 +19,8 @@ export interface BandShare {
 
 export interface Summary {
   confidence: Confidence;
+  /** Why confidence is low: too few lookalikes, or they sit far from this token. */
+  confidenceWhy?: "few" | "far";
   count: number;
   checkpointH: number;
   horizonH: number; // median wait between checkpoint and outcome
@@ -98,6 +100,7 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
   const moon = bands.find((b) => b.band === "moon")!;
   const loose = median(list.map((l) => l.distance)) > LOOSE_DISTANCE;
   const confidence: Confidence = count < GOOD_LOOKALIKES || loose ? "low" : "good";
+  const confidenceWhy = count < GOOD_LOOKALIKES ? "few" : loose ? "far" : undefined;
 
   const headline = `${pct(top.share)} ${BAND_WORDS[top.band].split(" (")[0]}`;
   const stopped = list.filter((l) => l.precedent.lastTradeH !== undefined && l.precedent.lastTradeH < l.precedent.horizonH - 1).length;
@@ -106,10 +109,11 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
     moon.count === 0
       ? "None went up 5 times or more."
       : `${moon.count} of ${count} went up 5 times or more.`;
-  const detail = `We found the ${count} Solana tokens that looked most like this one at ${agePhrase(checkpointH)} old. Within ${horizonPhrase(horizonH)}, ${top.count} ${what}${stopped ? ` and ${stopped} stopped trading completely` : ""}. ${moonLine}`;
+  const detail = `We found the ${count} Solana tokens that looked most like this one at ${agePhrase(checkpointH)} old. Within ${horizonPhrase(horizonH)}, ${top.count} ${what}${stopped ? (top.band === "wiped" && stopped <= top.count ? `, and ${stopped === top.count ? "every one" : stopped} of them stopped trading completely` : ` and ${stopped} stopped trading completely`) : ""}. ${moonLine}`;
 
   return {
     confidence,
+    ...(confidenceWhy ? { confidenceWhy } : {}),
     count,
     checkpointH,
     horizonH,
