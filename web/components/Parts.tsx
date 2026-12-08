@@ -137,8 +137,8 @@ export function CheckSummary({ checks }: { checks: Check[] }) {
   );
 }
 
-/** Real numbers from the backtest of 7 Dec 2026 (docs/backtest-2026-12-07.json). */
-const BACKTEST = "Tested on 1,819 past tokens: when Precedent said 80% or more would be wiped out, 95% were.";
+/** Real numbers from the backtest of 8 Dec 2026 (docs/backtest-2026-12-08.json, 1 hour checkpoint). */
+const BACKTEST = "Tested on 1,959 past tokens: when Precedent said 80% or more would be wiped out, 96% were.";
 
 export function Confidence({ verdict }: { verdict: NonNullable<PrecedentBody["verdict"]> }) {
   const lv: IconName = verdict.confidence === "good" ? "good" : verdict.confidence === "low" ? "caution" : "unknown";
