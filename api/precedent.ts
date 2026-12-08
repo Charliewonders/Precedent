@@ -3,32 +3,13 @@
  * Same handler as scripts/dev-server.ts. The packed corpus (data/corpus.json, built by
  * `npm run corpus`) is uploaded at deploy time and never committed.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { handlePrecedent } from "../src/api/precedent.ts";
-import { getMintAccount } from "../src/checks/solana.ts";
-import { CoinGeckoClient } from "../src/coingecko/client.ts";
-import { unpackCorpus } from "../src/engine/corpus.ts";
-import type { Precedent } from "../src/engine/types.ts";
-
-const client = new CoinGeckoClient({ apiKey: process.env.COINGECKO_API_KEY });
-let corpus: Precedent[] | null = null;
-function loadCorpus(): Precedent[] {
-  corpus ??= unpackCorpus(JSON.parse(readFileSync(join(process.cwd(), "data", "corpus.json"), "utf8")));
-  return corpus;
-}
+import { deps } from "./_deps.ts";
 
 export async function GET(request: Request): Promise<Response> {
   const token = new URL(request.url).searchParams.get("token");
   try {
-    const r = await handlePrecedent(token, {
-      tokenPools: (t) => client.tokenPools(t),
-      tokenInfo: (t) => client.tokenInfo(t),
-      mintAccount: (t) => getMintAccount(t, { url: process.env.SOLANA_RPC_URL }),
-      poolCandles: (p) => client.ohlcv(p),
-      corpus: loadCorpus,
-      now: Date.now,
-    });
+    const r = await handlePrecedent(token, deps());
     // A short shared cache: the same token checked twice in a minute costs one CoinGecko call.
     return Response.json(r.body, {
       status: r.status,

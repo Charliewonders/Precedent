@@ -3,7 +3,11 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/precedent.ts": { "includeFiles": "data/corpus.json" }
+    "api/precedent.ts": { "includeFiles": "data/corpus.json" },
+    "api/actions/precedent.ts": { "includeFiles": "data/corpus.json" }
   },
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/actions.json", "destination": "/api/actions-json" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }

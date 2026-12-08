@@ -16,7 +16,11 @@ npm run api       # local API: http://localhost:8787/api/precedent?token=<mint>
 npm run dev       # the web app on http://localhost:5173 (run the API too)
 npm run build     # production build into dist/
 npm run example   # rebuild the saved Elsa example and the 100-token hero
+npm run refresh   # daily refresh: new pools, their price history, then the corpus
 ```
+
+### Daily refresh
+`npm run refresh` (scripts/refresh.ps1) lists new Solana pools, reads the price history of those old enough to have an outcome, and repacks `data/corpus.json`. It logs to `data/refresh.log` and resumes if stopped. A Windows task named "Precedent daily refresh" runs it at 03:00 each day on this computer (and later if the computer was off). It reads 10% of new pools, about 9,000 CoinGecko calls a day. To stop it: open Task Scheduler, find "Precedent daily refresh", and choose Disable.
 
 The web app is Vite and Preact (about 20 KB of gzipped script). On Vercel, `api/precedent.ts` serves the API and `vercel.json` sends every other path to the app. `data/corpus.json` is built from CoinGecko data, so it is uploaded at deploy time and never committed.
 
@@ -30,7 +34,10 @@ Copy `.env.example` to `.env` and paste your CoinGecko API key there to use the 
 
 ## How Solana is used
 - Live checks read the token's mint account from Solana (`getAccountInfo`, jsonParsed): can more be minted, can holders be frozen, and Token-2022 powers such as a permanent delegate, transfer fees, transfer hooks and pausing.
-- Planned: a Solana Action (Blink) that shows the verdict in X posts, and wallet connect on devnet.
+- Wallet page (`/wallet`): connect Phantom, Solflare or Backpack to read a wallet's tokens on devnet, or paste any address to read it on mainnet (`getTokenAccountsByOwner`, SPL Token and Token-2022). Read only: nothing is signed or stored.
+- Blink: `/api/actions/precedent?token=<mint>` is a Solana Action (spec 2.4) and `/actions.json` maps `/t/<mint>` links to it, so a shared Precedent link shows the verdict card in X posts and wallets. Its only button opens the full check; there is nothing to sign. The card picture (`/api/card`) draws the 60 lookalikes with the same marks as the app.
+- Pasting a wallet or a token account instead of a token gets a plain answer, and a token account points to the token it holds.
+- Regulated stablecoins (USDC, EURC, USDT, PYUSD, USDG) get issuer context, so their mint and freeze powers read as "take care" with the reason instead of as a scam alert.
 
 Data by [CoinGecko API](https://www.coingecko.com/en/api).
 

@@ -6,6 +6,14 @@ import type { LookalikeOut, PrecedentBody } from "../../src/api/precedent.ts";
 import { HandArrow, Icon, Mark, Wordmark, type IconName } from "./Icons.tsx";
 import { money, shortAddress, worstFirst, type MarkState } from "../lib/words.ts";
 import { navigate } from "../lib/router.ts";
+import { agePhrase } from "../../src/engine/summary.ts";
+
+/** CoinGecko's dex ids, as people write them. Unknown ids are shown as given. */
+const DEX: Record<string, string> = {
+  pumpswap: "PumpSwap", raydium: "Raydium", "raydium-clmm": "Raydium", "raydium-cp": "Raydium", "raydium-launchlab": "Raydium LaunchLab",
+  orca: "Orca", meteora: "Meteora", "meteora-dlmm": "Meteora", "meteora-damm-v2": "Meteora", "pump-fun": "Pump.fun", lifinity: "Lifinity", phoenix: "Phoenix",
+};
+const dexName = (id: string) => DEX[id] ?? id;
 
 const LEVEL_WORD: Record<Check["level"], string> = { danger: "Warning", caution: "Take care", good: "Looks fine", unknown: "Not known" };
 
@@ -14,7 +22,10 @@ export function Nav() {
     <header class="page">
       <nav class="nav" aria-label="Main">
         <a class="wordmark" href="/" onClick={(e) => { e.preventDefault(); navigate("/"); }}><Wordmark />Precedent</a>
+        <span class="nav-links">
+        <a class="nav-link" href="/wallet" onClick={(e) => { e.preventDefault(); navigate("/wallet"); }}>Your wallet</a>
         <a class="nav-link" href="/#how" onClick={(e) => { e.preventDefault(); navigate("/"); requestAnimationFrame(() => document.getElementById("how")?.scrollIntoView()); }}>How it works</a>
+        </span>
       </nav>
     </header>
   );
@@ -97,7 +108,7 @@ export function TokenHeader({ body }: { body: PrecedentBody }) {
       )}
       <div class="stack" style="gap:var(--s-1)">
         <h1 class="t-head">{body.token.name} <span class="t-small" style="font-size:var(--fs-2)">{body.token.symbol}</span></h1>
-        {p && <p class="t-small">{p.ageH < 2 ? "1 hour" : `${Math.round(p.ageH)} hours`} old. Trades on {p.dex === "pumpswap" ? "PumpSwap" : p.dex}. {money(p.liquidityUsd)} in its main pool.</p>}
+        {p && <p class="t-small">{agePhrase(p.ageH).replace(/^about /, "About ")} old. Trades on {dexName(p.dex)}. {money(p.liquidityUsd)} in its main pool.</p>}
       </div>
       <div class="token-actions">
         <button class="button is-quiet" type="button" aria-label={`Copy token address ${a}`} onClick={() => copy(a, "Address copied")}><Icon name="copy" />{shortAddress(a)}</button>

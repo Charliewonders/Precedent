@@ -99,3 +99,11 @@ test("address check and RPC errors", async () => {
     new Response(JSON.stringify({ error: { message: "Too many requests" } }), { status: 429 })) as unknown as typeof fetch;
   await assert.rejects(rpc("getAccountInfo", [], { fetch: f }), /Too many requests/);
 });
+
+test("regulated stablecoins get context instead of a scam alert", async () => {
+  const { ISSUERS, withIssuerContext } = await import("./issuers.ts");
+  const c = byId(withIssuerContext(solanaChecks(parseMint(fx("mint-pyusd.json"))), ISSUERS["2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"]));
+  assert.equal(c.mint!.level, "caution");
+  assert.match(c.freeze!.detail, /Paxos can freeze accounts/);
+  assert.equal(withIssuerContext([c.mint!], undefined)[0], c.mint);
+});

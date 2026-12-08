@@ -14,6 +14,7 @@
     "sample": "node --experimental-strip-types --env-file-if-exists=.env scripts/sample.ts",
     "readability": "node --experimental-strip-types scripts/readability.ts",
     "sample:detail": "node --experimental-strip-types --env-file-if-exists=.env scripts/sample-detail.ts",
+    "refresh": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/refresh.ps1",
     "corpus": "node --experimental-strip-types scripts/build-corpus.ts",
     "example": "node --experimental-strip-types scripts/example.ts",
     "dev": "vite",

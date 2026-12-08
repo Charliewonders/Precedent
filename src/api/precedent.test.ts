@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { handlePrecedent, mainPool, type Deps } from "./precedent.ts";
+import { handlePrecedent, mainPool, notATokenMessage, type Deps } from "./precedent.ts";
 import { CoinGeckoError } from "../coingecko/client.ts";
 import type { Precedent } from "../engine/types.ts";
 
@@ -107,4 +107,16 @@ test("a token with no closed price bar yet gets a note, not a verdict", async ()
   if (r.status !== 200) return;
   assert.equal(r.body.verdict, null);
   assert.match(r.body.note!, /not traded enough/);
+});
+
+test("a wallet or token account pasted instead of a token gets a clear answer", async () => {
+  const wallet = { value: { owner: "11111111111111111111111111111111", data: ["", "base64"], lamports: 5 } };
+  const holding = { value: { owner: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", data: { program: "spl-token", parsed: { type: "account", info: { mint: TOKEN } } } } };
+  assert.match(notATokenMessage(wallet)!, /looks like a wallet/);
+  assert.match(notATokenMessage(holding)!, new RegExp(`The token itself is ${TOKEN}`));
+  assert.equal(notATokenMessage(fx("../checks/fixtures/mint-bonk.json")), null);
+  assert.equal(notATokenMessage({ value: null }), null);
+  const r = await handlePrecedent(TOKEN, deps({ mintAccount: async () => wallet }));
+  assert.equal(r.status, 422);
+  assert.equal((r.body as { error: string }).error, "not_a_token");
 });

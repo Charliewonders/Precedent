@@ -8,6 +8,9 @@ import { agePhrase } from "../src/engine/summary.ts";
 import { Forecast } from "./components/Forecast.tsx";
 import { Mark } from "./components/Icons.tsx";
 import { BASE58, CheckSummary, Checks, Confidence, Footer, How, LoadingForecast, Nav, Notice, Search, TokenHeader } from "./components/Parts.tsx";
+import { Recent } from "./components/Lists.tsx";
+import { WalletPage } from "./components/Wallet.tsx";
+import { addRecent } from "./lib/recent.ts";
 import { navigate, useRoute } from "./lib/router.ts";
 import { ORDER } from "./lib/words.ts";
 import example from "./example/elsa.json";
@@ -42,6 +45,7 @@ function Home() {
           </figcaption>
         </figure>
       </section>
+      <Recent />
       <How lookalikes={EXAMPLE.body.verdict!.lookalikes} name="Elsa" />
     </main>
   );
@@ -59,6 +63,11 @@ function Result({ body, savedAt }: { body: PrecedentBody; savedAt?: string }) {
         </Notice>
       )}
       <TokenHeader body={body} />
+      {body.issuer && (
+        <Notice level="unknown" icon="info" head={`${body.issuer.coin} is a regulated stablecoin from ${body.issuer.issuer}`}>
+          <p>{body.issuer.issuer} can create new coins and freeze accounts. That is how regulated stablecoins work, not a sign of a scam, so those checks are marked "take care" instead of red.</p>
+        </Notice>
+      )}
       {body.pool && body.pool.liquidityUsd < 100 && (
         <Notice level="danger" icon="danger" head="Its main pool is almost empty">
           <p>There is less than $100 in it, so there is almost nobody to sell to. The forecast below shows what happened to tokens like it.</p>
@@ -80,7 +89,7 @@ function Result({ body, savedAt }: { body: PrecedentBody; savedAt?: string }) {
   );
 }
 
-type Load = { state: "loading" } | { state: "done"; body: PrecedentBody } | { state: "error"; message: string; retry: boolean };
+type Load = { state: "loading" } | { state: "done"; body: PrecedentBody } | { state: "error"; message: string; retry: boolean; token?: string };
 
 function Live({ token }: { token: string }) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
@@ -95,8 +104,21 @@ function Live({ token }: { token: string }) {
     fetch(`/api/precedent?token=${encodeURIComponent(token)}`, { signal: ctl.signal })
       .then(async (r) => {
         const j = await r.json().catch(() => null);
-        if (r.ok && j) return setLoad({ state: "done", body: j as PrecedentBody });
-        setLoad({ state: "error", message: j?.message ?? "Precedent could not check this token just now. Please try again in a minute.", retry: r.status >= 500 });
+        if (r.ok && j) {
+          const body = j as PrecedentBody;
+          const v = body.verdict;
+          const top = v && v.confidence !== "none" ? [...v.bands].sort((a, b) => b.count - a.count)[0]!.band : null;
+          addRecent({
+            address: body.token.address,
+            name: body.token.name || "Unnamed token",
+            symbol: body.token.symbol,
+            line: top ? `${v!.headline} within 2 days` : "Safety checks only, no forecast",
+            band: top,
+            at: Date.now(),
+          });
+          return setLoad({ state: "done", body });
+        }
+        setLoad({ state: "error", message: j?.message ?? "Precedent could not check this token just now. Please try again in a minute.", retry: r.status >= 500, token: typeof j?.token === "string" ? j.token : undefined });
       })
       .catch((e) => {
         if (e.name !== "AbortError") setLoad({ state: "error", message: "Your connection dropped before the forecast arrived. Check your internet and try again.", retry: true });
@@ -114,6 +136,7 @@ function Live({ token }: { token: string }) {
       ) : (
         <Notice level="danger" icon="danger" head="No forecast this time" alert>
           <p>{load.message}</p>
+          {load.token && <p><a class="button is-quiet" href={`/t/${load.token}`} onClick={(e) => { e.preventDefault(); navigate(`/t/${load.token}`); }}>Check that token</a></p>}
           {load.retry && <p><button class="button is-quiet" type="button" onClick={() => setAttempt((a) => a + 1)}>Try again</button></p>}
         </Notice>
       )}
@@ -131,6 +154,7 @@ function App() {
         {route.page === "home" && <Home />}
         {route.page === "example" && <Result body={EXAMPLE.body} savedAt={EXAMPLE.savedAt} />}
         {route.page === "token" && <Live key={route.token} token={route.token} />}
+        {route.page === "wallet" && <WalletPage />}
         {route.page === "missing" && (
           <main class="page">
             <h1 class="visually-hidden">There is no page here</h1>

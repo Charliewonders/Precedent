@@ -2,6 +2,7 @@
  * The Precedent verdict for one token. Framework-free: the dev server and the hosted
  * function both call handlePrecedent() and send back { status, body }.
  */
+import { ISSUERS, withIssuerContext, type Issuer } from "../checks/issuers.ts";
 import { coinGeckoChecks, parseMint, solanaChecks, sortChecks, type Check } from "../checks/checks.ts";
 import { isAddress } from "../checks/solana.ts";
 import { ATTRIBUTION } from "../coingecko/client.ts";
@@ -52,6 +53,8 @@ export interface PrecedentBody {
   pool: { address: string; dex: string; ageH: number; priceUsd: number; liquidityUsd: number; volumeH24: number } | null;
   verdict: (Omit<Summary, "examples"> & { examples: Example[]; lookalikes: LookalikeOut[]; wipedMeans: string }) | null;
   note: string | null;
+  /** Set for regulated stablecoins, whose issuers are meant to hold mint and freeze powers. */
+  issuer: Issuer | null;
   checks: Check[];
   attribution: typeof ATTRIBUTION;
   generatedAt: string;
@@ -59,7 +62,7 @@ export interface PrecedentBody {
 
 export type ApiResult =
   | { status: 200; body: PrecedentBody }
-  | { status: 400 | 404 | 502; body: { error: string; message: string } };
+  | { status: 400 | 404 | 422 | 502; body: { error: string; message: string; token?: string } };
 
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json => (v !== null && typeof v === "object" ? (v as Json) : {});
@@ -96,6 +99,12 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
     deps.mintAccount(token),
   ]);
 
+  const notToken = mintR.status === "fulfilled" ? notATokenMessage(mintR.value) : null;
+  if (notToken) {
+    const held = obj(obj(obj(obj(obj(mintR.status === "fulfilled" ? mintR.value : null).value).data).parsed).info).mint;
+    return { status: 422, body: { error: "not_a_token", message: notToken, ...(typeof held === "string" ? { token: held } : {}) } };
+  }
+
   if (poolsR.status === "rejected" && infoR.status === "rejected") {
     const status = Number((poolsR.reason as { status?: number })?.status);
     if (status === 404) {
@@ -108,12 +117,13 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
   const pool = main?.pool ?? null;
   const info = infoR.status === "fulfilled" ? obj(obj(obj(infoR.value).data).attributes) : {};
 
-  const checks = sortChecks([
+  const issuer = ISSUERS[token];
+  const checks = sortChecks(withIssuerContext([
     ...(mintR.status === "fulfilled"
       ? solanaChecks(parseMint(mintR.value))
       : [{ id: "mint", level: "unknown", title: "Solana did not answer", detail: "The on-chain checks could not run just now. Try again in a minute.", source: "Solana" } satisfies Check]),
     ...(infoR.status === "fulfilled" ? coinGeckoChecks(infoR.value) : []),
-  ]);
+  ], issuer));
 
   let verdict: PrecedentBody["verdict"] = null;
   let note: string | null = null;
@@ -185,9 +195,31 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
         : null,
       verdict,
       note,
+      issuer: issuer ?? null,
       checks,
       attribution: ATTRIBUTION,
       generatedAt: new Date(now).toISOString(),
     },
   };
+}
+
+const SYSTEM_PROGRAM = "11111111111111111111111111111111";
+
+/**
+ * People often paste a wallet, or the token account inside a wallet, instead of the token.
+ * Returns what to say, or null when the address is a token mint or does not exist on Solana.
+ */
+export function notATokenMessage(accountInfo: unknown): string | null {
+  const value = obj(obj(accountInfo).value);
+  if (!Object.keys(value).length) return null;
+  const parsed = obj(obj(value.data).parsed);
+  if (parsed.type === "mint") return null;
+  if (value.owner === SYSTEM_PROGRAM) return "This looks like a wallet, not a token. Paste the token's address instead. You can find it on the token's page in your wallet or on GeckoTerminal.";
+  if (parsed.type === "account") {
+    const mint = obj(parsed.info).mint;
+    return typeof mint === "string"
+      ? `This is a token account, the place a wallet keeps one token. The token itself is ${mint}. Paste that instead.`
+      : "This is a token account, the place a wallet keeps one token. Paste the token's address instead.";
+  }
+  return "This address is a Solana program or another kind of account, not a token. Paste the token's address instead.";
 }

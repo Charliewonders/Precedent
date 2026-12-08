@@ -23,3 +23,41 @@ main.page { display: grid; gap: var(--s-6); padding-bottom: var(--s-6); }
   z-index: 1;
 }
 .skip:focus { top: var(--s-2); }
+
+/* Token rows: Recent and the wallet list */
+.rows { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.row {
+  display: grid;
+  grid-template-columns: var(--target) 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--target);
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-2);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+.row:hover { border-color: var(--ink); }
+.row-mark { display: grid; place-items: center; }
+.row-mark svg { width: 20px; height: 20px; }
+.row-text { display: grid; gap: var(--s-1); min-width: 0; }
+.row-text > * { overflow-wrap: anywhere; }
+.row-meta { color: var(--muted); white-space: nowrap; }
+@media (max-width: 479px) {
+  .row { grid-template-columns: var(--target) 1fr; }
+  .row-meta { grid-column: 2; white-space: normal; }
+}
+.recent-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+
+/* Nav links and the wallet page */
+.nav-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 var(--s-4); }
+.wallet-box { padding: var(--s-5); background: var(--card); border-radius: var(--radius); }
+.wallet-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+/* Phones: the name stays on one line; the two links sit under it. */
+.wordmark { white-space: nowrap; }
+@media (max-width: 479px) {
+  .nav { flex-wrap: wrap; row-gap: 0; }
+  .nav-links { justify-content: flex-start; margin-left: calc(-1 * var(--s-2)); }
+}

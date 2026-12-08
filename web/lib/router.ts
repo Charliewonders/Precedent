@@ -1,11 +1,12 @@
-/** A tiny path router: / (home), /t/{token} (live check), /example (saved real example). */
+/** A tiny path router: / (home), /t/{token} (live check), /example (saved real example), /wallet (tokens in a wallet). */
 import { useEffect, useState } from "preact/hooks";
 
-export type Route = { page: "home" } | { page: "token"; token: string } | { page: "example" } | { page: "missing" };
+export type Route = { page: "home" } | { page: "token"; token: string } | { page: "example" } | { page: "wallet" } | { page: "missing" };
 
 export function parse(path: string): Route {
   if (path === "/" || path === "") return { page: "home" };
   if (path === "/example") return { page: "example" };
+  if (path === "/wallet") return { page: "wallet" };
   const m = /^\/t\/([^/]+)\/?$/.exec(path);
   if (m) return { page: "token", token: decodeURIComponent(m[1]!) };
   return { page: "missing" };
