@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { backtest } from "../src/engine/backtest.ts";
+import { PRIOR } from "../src/engine/summary.ts";
 import { CHECKPOINTS_H } from "../src/engine/features.ts";
 import { precedentsFromHistory } from "../src/engine/outcome.ts";
 import { BANDS, type History, type Precedent } from "../src/engine/types.ts";
@@ -42,7 +43,7 @@ for (const cp of CHECKPOINTS_H) {
   if (!all.length) continue;
   console.log(`  ${cp} h: ${all.length} precedents; ` + BANDS.map((b) => `${b} ${pct(all.filter((p) => p.band === b).length / all.length)}`).join(", "));
 }
-const rows = backtest(train, test, CHECKPOINTS_H);
+const rows = backtest(train, test, CHECKPOINTS_H, { prior: PRIOR });
 for (const r of rows) {
   console.log(`\nCheckpoint ${r.checkpointH} h: tested ${r.tested}, base rate wiped ${pct(r.baseRate)}`);
   console.log(`  Brier lookalikes ${r.brierLookalike.toFixed(4)} vs base rate ${r.brierBase.toFixed(4)}: skill ${pct(r.skill)}`);

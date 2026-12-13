@@ -99,6 +99,7 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
         <span class="t-strong">{n(top.band)} {top.band === "wiped" ? "were wiped out" : BAND_LABEL[top.band]}</span>
         {stoppedWords(verdict.stopped, top.band, n(top.band))}. Tap any of them.
       </p>
+      {verdict.nudge && <p class="t-small">{verdict.nudge}</p>}
       <div class="forecast-grid">
         <div class="token-grid" ref={grid} role="group" aria-label={`The ${items.length} past tokens that looked like this one. Use arrow keys to move.`}>
           {items.map((x, i) => (

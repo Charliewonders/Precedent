@@ -245,3 +245,15 @@ test("packed corpus round-trips within 1% and keeps every field", () => {
   back!.ratio!.forEach((r, i) => assert.ok(Math.abs(r / p.ratio![i]! - 1) < 0.01, `hour ${i}`));
   for (const k of Object.keys(p.features) as Array<keyof Features>) assert.ok(Math.abs(back!.features[k] - p.features[k]) <= Math.abs(p.features[k]) * 1e-3 + 1e-9);
 });
+
+test("blends in the usual rate so a hopeful-looking group is not taken at face value", () => {
+  // 20 of 60 lookalikes wiped out (33%), but 92% of all tokens this age are.
+  const list = Array.from({ length: 60 }, (_, i) => ({ precedent: prec(`p${i}`, i < 20 ? "wiped" : "held"), distance: 0.5 }));
+  const s = summarize(list, 1, { wiped: 0.92, lost: 0.04, held: 0.02, doubled: 0.01, moon: 0.01 });
+  const wiped = s.bands.find((b) => b.band === "wiped")!;
+  assert.equal(wiped.count, 20); // real count kept for the grid
+  assert.ok(Math.abs(wiped.share - (20 + 60 * 0.92) / 120) < 1e-9);
+  assert.equal(s.headline, "63% wiped out");
+  assert.match(s.nudge ?? "", /20 of 60 lookalikes is 33%/);
+  assert.equal(summarize(list, 1).nudge, undefined); // no base rates, no blending
+});

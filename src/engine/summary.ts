@@ -8,6 +8,22 @@ export const MIN_LOOKALIKES = 20;
 export const GOOD_LOOKALIKES = 50;
 /** Median distance above which the matches are only loosely similar. */
 export const LOOSE_DISTANCE = 2.5;
+/**
+ * How many "typical" tokens we blend in before reading the lookalikes. Lookalike groups of 60 can
+ * look hopeful by chance; the 8 Dec backtest showed the low forecasts came true far less often than
+ * they said. Blending in 60 tokens at the usual rate fixed that and tested best (k 60, prior 60).
+ */
+export const PRIOR = 60;
+
+export type BaseRates = Partial<Record<Band, number>>;
+
+/** Share of each outcome among all past tokens at one checkpoint. */
+export function baseRates(corpus: readonly { checkpointH: number; band: Band }[], checkpointH: number): BaseRates {
+  const at = corpus.filter((p) => p.checkpointH === checkpointH);
+  const out: BaseRates = {};
+  for (const b of BANDS) out[b] = at.length ? at.filter((p) => p.band === b).length / at.length : 0;
+  return out;
+}
 
 export type Confidence = "none" | "low" | "good";
 
@@ -27,6 +43,8 @@ export interface Summary {
   bands: BandShare[];
   headline: string;
   detail: string;
+  /** Plain note shown when blending in the usual rate moved the number noticeably. */
+  nudge?: string;
   /** Lookalikes that stopped trading for good before the end of the window. */
   stopped: number;
   examples: Lookalike[];
@@ -74,12 +92,14 @@ function pickExamples(list: Lookalike[], top: Band): Lookalike[] {
  * Turn lookalikes into the verdict a newcomer reads. It reports what happened to similar
  * tokens; it never tells anyone to buy or sell.
  */
-export function summarize(list: Lookalike[], checkpointH: number): Summary {
+export function summarize(list: Lookalike[], checkpointH: number, base?: BaseRates, prior = PRIOR): Summary {
   const count = list.length;
   const horizonH = median(list.map((l) => l.precedent.horizonH));
+  const m = base ? prior : 0;
+  // `count` stays the real number of lookalikes; `share` is the blended estimate we report.
   const bands: BandShare[] = BANDS.map((band) => {
     const c = list.filter((l) => l.precedent.band === band).length;
-    return { band, count: c, share: count ? c / count : 0 };
+    return { band, count: c, share: count + m ? (c + m * (base?.[band] ?? 0)) / (count + m) : 0 };
   });
 
   if (count < MIN_LOOKALIKES) {
@@ -96,7 +116,7 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
     };
   }
 
-  const top = [...bands].sort((a, b) => b.count - a.count || BANDS.indexOf(a.band) - BANDS.indexOf(b.band))[0]!;
+  const top = [...bands].sort((a, b) => b.share - a.share || b.count - a.count || BANDS.indexOf(a.band) - BANDS.indexOf(b.band))[0]!;
   const moon = bands.find((b) => b.band === "moon")!;
   const loose = median(list.map((l) => l.distance)) > LOOSE_DISTANCE;
   const confidence: Confidence = count < GOOD_LOOKALIKES || loose ? "low" : "good";
@@ -111,8 +131,15 @@ export function summarize(list: Lookalike[], checkpointH: number): Summary {
       : `${moon.count} of ${count} went up 5 times or more.`;
   const detail = `We found the ${count} Solana tokens that looked most like this one at ${agePhrase(checkpointH)} old. Within ${horizonPhrase(horizonH)}, ${top.count} ${what}${stopped ? (top.band === "wiped" && stopped <= top.count ? `, and ${stopped === top.count ? "every one" : stopped} of them stopped trading completely` : ` and ${stopped} stopped trading completely`) : ""}. ${moonLine}`;
 
+  const raw = top.count / count;
+  const nudge =
+    base && Math.abs(top.share - raw) >= 0.03
+      ? `${top.count} of ${count} lookalikes is ${pct(raw)}. We lean that toward what happens to most new tokens of this age (${pct(base[top.band] ?? 0)} ${top.band === "wiped" ? "wiped out" : BAND_WORDS[top.band].split(" (")[0]}), because in testing that made our numbers more accurate.`
+      : undefined;
+
   return {
     confidence,
+    ...(nudge ? { nudge } : {}),
     ...(confidenceWhy ? { confidenceWhy } : {}),
     count,
     checkpointH,

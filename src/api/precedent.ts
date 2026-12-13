@@ -9,9 +9,19 @@ import { ATTRIBUTION } from "../coingecko/client.ts";
 import { cleanCandles, featuresAt, nearestCheckpoint, CHECKPOINTS_H } from "../engine/features.ts";
 import { findLookalikes } from "../engine/match.ts";
 import { parsePools } from "../engine/parse.ts";
-import { agePhrase, summarize, type Summary } from "../engine/summary.ts";
+import { agePhrase, baseRates, summarize, type BaseRates, type Summary } from "../engine/summary.ts";
 import { replay, WIPED_MEANS, type ReplayState } from "../engine/outcome.ts";
 import type { Band, PoolSnapshot, Precedent } from "../engine/types.ts";
+
+const rateCache = new WeakMap<readonly Precedent[], Map<number, BaseRates>>();
+/** Usual outcome shares per checkpoint, worked out once per loaded corpus. */
+function ratesFor(corpus: readonly Precedent[], cp: number): BaseRates {
+  let m = rateCache.get(corpus);
+  if (!m) rateCache.set(corpus, (m = new Map()));
+  let r = m.get(cp);
+  if (!r) m.set(cp, (r = baseRates(corpus, cp)));
+  return r;
+}
 
 /** Past this age a token is outside the window the corpus covers. */
 export const MAX_AGE_H = CHECKPOINTS_H[CHECKPOINTS_H.length - 1]! * 1.5;
@@ -147,7 +157,7 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
       } else {
       const cp = nearestCheckpoint((now - pool.createdAt) / 3_600_000);
       const list = findLookalikes(f, cp, deps.corpus(), { excludePool: pool.pool });
-      const s = summarize(list, cp);
+      const s = summarize(list, cp, ratesFor(deps.corpus(), cp));
       verdict = {
         ...s,
         examples: s.examples.map((l) => ({
