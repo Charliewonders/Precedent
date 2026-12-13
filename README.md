@@ -2,6 +2,8 @@
 
 **Every token has a precedent.** Paste a Solana token and see how tokens that looked just like it, at the same age, actually turned out.
 
+Not another rug checker. A checker tells you what a token *can* do. Precedent shows you what the 60 tokens most like it *actually did* in the next 2 days, and lets you replay them hour by hour. The safety checks are there as supporting evidence, under the forecast.
+
 Work in progress for the Long Tail hackathon (CoinGecko API on Solana), Consumer Apps track. See [PLAN.md](PLAN.md).
 
 ## Run it
