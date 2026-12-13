@@ -3,6 +3,17 @@
 [build]
   publish = "public"
 
+# The link-preview image is served by Netlify itself (fast, and reachable where vercel.app is blocked).
+[[redirects]]
+  from = "/preview/*"
+  to = "/preview/:splat"
+  status = 200
+
+[[headers]]
+  for = "/preview/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
 [[redirects]]
   from = "/*"
   to = "https://useprecedent.vercel.app/:splat"
