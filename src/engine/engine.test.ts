@@ -254,6 +254,6 @@ test("blends in the usual rate so a hopeful-looking group is not taken at face v
   assert.equal(wiped.count, 20); // real count kept for the grid
   assert.ok(Math.abs(wiped.share - (20 + 60 * 0.92) / 120) < 1e-9);
   assert.equal(s.headline, "63% wiped out");
-  assert.match(s.nudge ?? "", /20 of 60 lookalikes is 33%/);
+  assert.match(s.nudge ?? "", /Of the 60 lookalikes, 20 \(33%\) were wiped out. Across all new tokens this age, 92% did./);
   assert.equal(summarize(list, 1).nudge, undefined); // no base rates, no blending
 });

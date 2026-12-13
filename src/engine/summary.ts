@@ -134,7 +134,7 @@ export function summarize(list: Lookalike[], checkpointH: number, base?: BaseRat
   const raw = top.count / count;
   const nudge =
     base && Math.abs(top.share - raw) >= 0.03
-      ? `${top.count} of ${count} lookalikes is ${pct(raw)}. We lean that toward what happens to most new tokens of this age (${pct(base[top.band] ?? 0)} ${top.band === "wiped" ? "wiped out" : BAND_WORDS[top.band].split(" (")[0]}), because in testing that made our numbers more accurate.`
+      ? `Of the ${count} lookalikes, ${top.count} (${pct(raw)}) ${what}. Across all new tokens this age, ${pct(base[top.band] ?? 0)} did. We blend the two, because testing showed that gives truer numbers than the lookalikes alone.`
       : undefined;
 
   return {
