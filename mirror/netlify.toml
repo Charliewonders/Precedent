@@ -5,6 +5,6 @@
 
 [[redirects]]
   from = "/*"
-  to = "https://precedent-xi-ten.vercel.app/:splat"
+  to = "https://useprecedent.vercel.app/:splat"
   status = 200
   force = true

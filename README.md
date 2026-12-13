@@ -7,7 +7,7 @@ Not another rug checker. A checker tells you what a token *can* do. Precedent sh
 Work in progress for the Long Tail hackathon (CoinGecko API on Solana), Consumer Apps track. See [PLAN.md](PLAN.md).
 
 
-**Live:** https://precedent-xi-ten.vercel.app (mirror for networks that block vercel.app: https://precedent-sol.netlify.app)
+**Live:** https://useprecedent.vercel.app (mirror for networks that block vercel.app: https://useprecedent.netlify.app)
 
 ## Run it
 Node 22.6 or later (TypeScript runs natively).
