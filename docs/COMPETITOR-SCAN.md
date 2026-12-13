@@ -30,3 +30,19 @@ The risk is being mistaken for checker number 50, because the result page also s
 2. **The pitch says what it is not.** The README and the demo should open with "Not another rug checker. A checker tells you what a token can do. Precedent shows you what tokens like it actually did." The safety checks are supporting evidence, not the product.
 3. **Honesty as an edge.** Low forecasts are too hopeful at 6 hours (see PLAN.md, 8 Dec). Pull them toward the base rate, or replace them with "most tokens like this are wiped out". Scorers with hand-set weights cannot show a tested calibration line; Precedent can.
 4. **Re-scan** on 14 Dec, and again if the gallery opens before judging.
+
+## Re-scan, 13 Dec 2026 (evening, two days before the deadline)
+
+New public entries this week (YouTube, X and dev.to demos):
+
+| Entry | What it does | Overlap with Precedent |
+|---|---|---|
+| Longtail Scout | Research agent: scans trending, new and top-volume pools, scores each token | Scanner. High crowding, not our angle |
+| Scout (Superteam demo) | Plain-language due diligence on one token | Safety checker. High crowding |
+| TAILWATCH | "Can I actually get out?" exit-liquidity agent for one mint | Exit risk. Different question |
+| Solana Long Tail Radar | Scores pools 0-100 for signal quality | Scanner and score. High crowding |
+| CoinGecko Analytics Demo | Read-only dashboard | Dashboard. No overlap |
+| Tailcheck (submitted) | One page: chart, pools, trades, holders, 8 safety checks | Safety checker. High crowding |
+| edycutjong price-impact model | Pre-registered backtest; admits the plain baseline beat the model | Closest in spirit (honest backtest), but about sale price impact, not token outcomes |
+
+**Verdict:** scanners, scores and safety checkers are now very crowded. Nobody else shows what happened to the past tokens that looked like this one, or replays their 2 days. Crowding for our angle stays LOW. One rival now publishes an honest backtest, so ours must stay visible on the first screen (it is: the accuracy line under the forecast). Next re-scan: 14 Dec, once the galleries open.
