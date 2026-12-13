@@ -80,10 +80,10 @@ export function WalletPage() {
           const pr = await fetch(`/api/precedent?token=${rows[i]!.address}`, { signal: ctl.signal });
           const p = (await pr.json().catch(() => null)) as (PrecedentBody & { message?: string }) | null;
           if (pr.ok && p) {
-            name = p.token.symbol && p.token.symbol !== p.token.name ? `${p.token.name} ${p.token.symbol}` : p.token.name || name;
+            name = p.token.symbol && p.token.symbol.toLowerCase() !== p.token.name.toLowerCase() ? `${p.token.name} ${p.token.symbol}` : p.token.name || name;
             const v = p.verdict;
             if (v && v.confidence !== "none") {
-              band = [...v.bands].sort((a, b) => b.count - a.count)[0]!.band;
+              band = [...v.bands].sort((a, b) => b.share - a.share)[0]!.band;
               line = `${v.headline} within 2 days`;
             } else line = p.issuer ? `Regulated stablecoin from ${p.issuer.issuer}` : "Safety checks only, no forecast";
           } else if (p?.message) line = p.message;
@@ -190,7 +190,7 @@ export function WalletPage() {
         {scan.state === "done" && (
           <section class="stack" style="gap:var(--s-3)" aria-labelledby="held-h">
             <h2 id="held-h" class="t-head">
-              {scan.body.holdings.length ? `${scan.body.holdings.length + scan.body.more} tokens in ${shortAddress(scan.body.address)} on ${scan.body.cluster}` : `No tokens in this wallet on ${scan.body.cluster} yet`}
+              {scan.body.holdings.length ? `${(scan.body.holdings.length + scan.body.more).toLocaleString("en-US")} tokens in ${shortAddress(scan.body.address)} on ${scan.body.cluster}` : `No tokens in this wallet on ${scan.body.cluster} yet`}
             </h2>
             {scan.checking > 0 && <p class="t-small">Checking {scan.checking} more, one at a time...</p>}
             {scan.body.more > 0 && <p class="t-small">Showing the first {scan.body.holdings.length}. Paste any other token on the start page to check it.</p>}

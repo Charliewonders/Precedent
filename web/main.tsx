@@ -107,7 +107,7 @@ function Live({ token }: { token: string }) {
         if (r.ok && j) {
           const body = j as PrecedentBody;
           const v = body.verdict;
-          const top = v && v.confidence !== "none" ? [...v.bands].sort((a, b) => b.count - a.count)[0]!.band : null;
+          const top = v && v.confidence !== "none" ? [...v.bands].sort((a, b) => b.share - a.share)[0]!.band : null;
           addRecent({
             address: body.token.address,
             name: body.token.name || "Unnamed token",

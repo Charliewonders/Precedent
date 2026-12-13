@@ -159,7 +159,7 @@ test("writes the plain-words verdict with shares and examples", () => {
   const list = bands.map((b, i) => ({ precedent: prec(`p${i}`, b), distance: 0.5 + i / 100 }));
   const s = summarize(list, 6);
   assert.equal(s.confidence, "good");
-  assert.equal(s.headline, "70% wiped out");
+  assert.equal(s.headline, "70% chance it is wiped out");
   assert.equal(
     s.detail,
     "We found the 100 Solana tokens that looked most like this one at 6 hours old. Within 2 days, 70 were wiped out. 2 of 100 went up 5 times or more.",
@@ -253,7 +253,7 @@ test("blends in the usual rate so a hopeful-looking group is not taken at face v
   const wiped = s.bands.find((b) => b.band === "wiped")!;
   assert.equal(wiped.count, 20); // real count kept for the grid
   assert.ok(Math.abs(wiped.share - (20 + 60 * 0.92) / 120) < 1e-9);
-  assert.equal(s.headline, "63% wiped out");
+  assert.equal(s.headline, "63% chance it is wiped out");
   assert.match(s.nudge ?? "", /Of the 60 lookalikes, 20 \(33%\) were wiped out. Across all new tokens this age, 92% did./);
   assert.equal(summarize(list, 1).nudge, undefined); // no base rates, no blending
 });

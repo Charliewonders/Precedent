@@ -53,7 +53,7 @@ test("returns verdict, checks and attribution for a young token", async () => {
   assert.equal(b.pool?.address, first.attributes.address);
   assert.equal(b.verdict!.checkpointH, 1);
   assert.equal(b.verdict!.count, 60);
-  assert.equal(b.verdict!.headline, "90% wiped out");
+  assert.equal(b.verdict!.headline, "90% chance it is wiped out");
   assert.ok(b.verdict!.examples.some((e) => e.band === "moon"));
   assert.equal(b.verdict!.lookalikes.length, 60);
   assert.ok(b.verdict!.lookalikes.every((l) => l.name && l.band));

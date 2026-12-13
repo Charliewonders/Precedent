@@ -41,7 +41,7 @@ export function Recent({ children }: { children?: ComponentChildren }) {
         <h2 id="recent-h" class="t-head">Recent</h2>
         <button class="button is-quiet" type="button" onClick={clearRecent}>Clear</button>
       </div>
-      <TokenRows label="Tokens you checked on this device" rows={list.map((x) => ({ address: x.address, name: x.symbol && x.symbol !== x.name ? `${x.name} ${x.symbol}` : x.name, line: x.line, band: x.band, meta: ago(x.at) }))} />
+      <TokenRows label="Tokens you checked on this device" rows={list.map((x) => ({ address: x.address, name: x.symbol && x.symbol.toLowerCase() !== x.name.toLowerCase() ? `${x.name} ${x.symbol}` : x.name, line: x.line, band: x.band, meta: ago(x.at) }))} />
       <p class="t-small">Kept only on this device.</p>
       {children}
     </section>

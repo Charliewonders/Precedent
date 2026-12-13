@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { LookalikeOut, PrecedentBody } from "../../src/api/precedent.ts";
 import { Icon, Mark } from "./Icons.tsx";
 import { BAND_LABEL, fate, ORDER, pct, stateAt, STATE_WORDS, worstFirst, type MarkState } from "../lib/words.ts";
+import { CHANCE } from "../../src/engine/summary.ts";
 
 type Verdict = NonNullable<PrecedentBody["verdict"]>;
 const END = 48;
@@ -92,7 +93,7 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
       <div class="stack" style="gap:var(--s-2)">
         <h2 id="fc-h" class="t-small">Forecast for the next 2 days</h2>
         <p class="t-forecast forecast-number" data-band={top.band}>{pct(top.share)}</p>
-        <p class="t-head">{BAND_LABEL[top.band]}</p>
+        <p class="t-head">{CHANCE[top.band]}</p>
       </div>
       <p class="t-body">
         We found the {items.length} Solana tokens that looked most like this one at {ageWords} old. Within 2 days,{" "}
@@ -100,7 +101,7 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
         {stoppedWords(verdict.stopped, top.band, n(top.band))}. Tap any of them.
       </p>
       {verdict.nudge && <p class="t-small">{verdict.nudge}</p>}
-      <div class="forecast-grid">
+      <div class="forecast-grid" style={`--rows:${verdict.nudge ? 5 : 4}`}>
         <div class="token-grid" ref={grid} role="group" aria-label={`The ${items.length} past tokens that looked like this one. Use arrow keys to move.`}>
           {items.map((x, i) => (
             <button

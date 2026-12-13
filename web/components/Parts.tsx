@@ -110,7 +110,7 @@ export function TokenHeader({ body }: { body: PrecedentBody }) {
         <span class="token-pic" aria-hidden="true">{body.token.name.slice(0, 1)}</span>
       )}
       <div class="stack" style="gap:var(--s-1)">
-        <h1 class="t-head">{body.token.name} <span class="t-small" style="font-size:var(--fs-2)">{body.token.symbol}</span></h1>
+        <h1 class="t-head">{body.token.name}{body.token.symbol && body.token.symbol.toLowerCase() !== body.token.name.toLowerCase() ? <> <span class="t-small" style="font-size:var(--fs-2)">{body.token.symbol}</span></> : null}</h1>
         {p && <p class="t-small">{agePhrase(p.ageH).replace(/^about /, "About ")} old. Trades on {dexName(p.dex)}. {money(p.liquidityUsd)} in its main pool.</p>}
       </div>
       <div class="token-actions">

@@ -15,6 +15,15 @@ export const LOOSE_DISTANCE = 2.5;
  */
 export const PRIOR = 60;
 
+/** The forecast reads as a chance for this token, not a count of its lookalikes. */
+export const CHANCE: Record<Band, string> = {
+  wiped: "chance it is wiped out",
+  lost: "chance it loses most of its value",
+  held: "chance it roughly holds",
+  doubled: "chance it doubles or better",
+  moon: "chance it goes up 5 times or more",
+};
+
 export type BaseRates = Partial<Record<Band, number>>;
 
 /** Share of each outcome among all past tokens at one checkpoint. */
@@ -122,7 +131,7 @@ export function summarize(list: Lookalike[], checkpointH: number, base?: BaseRat
   const confidence: Confidence = count < GOOD_LOOKALIKES || loose ? "low" : "good";
   const confidenceWhy = count < GOOD_LOOKALIKES ? "few" : loose ? "far" : undefined;
 
-  const headline = `${pct(top.share)} ${BAND_WORDS[top.band].split(" (")[0]}`;
+  const headline = `${pct(top.share)} ${CHANCE[top.band]}`;
   const stopped = list.filter((l) => l.precedent.lastTradeH !== undefined && l.precedent.lastTradeH < l.precedent.horizonH - 1).length;
   const what = top.band === "wiped" ? "were wiped out" : BAND_WORDS[top.band].split(" (")[0];
   const moonLine =
