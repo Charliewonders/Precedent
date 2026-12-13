@@ -9,6 +9,16 @@ Built for the Long Tail hackathon (CoinGecko API on Solana), Consumer Apps track
 
 **Live:** https://useprecedent.vercel.app (mirror for networks that block vercel.app: https://useprecedent.netlify.app)
 
+## Screenshots
+
+![Home: 100 real Solana tokens checked at 1 hour old, 90 wiped out 2 days later](docs/screenshots/1-home.png)
+
+![Forecast: Elsa, 93% chance it is wiped out, based on its 60 closest lookalikes](docs/screenshots/2-forecast.png)
+
+![Replay: the 60 lookalikes at hour 24 of the 2-day replay](docs/screenshots/3-replay.png)
+
+![Safety checks read from CoinGecko and the Solana blockchain](docs/screenshots/4-safety-checks.png)
+
 ## Run it
 Node 22.6 or later (TypeScript runs natively).
 
