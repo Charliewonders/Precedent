@@ -19,7 +19,7 @@ export function backtest(
   train: readonly Precedent[],
   test: readonly Precedent[],
   checkpoints: readonly number[],
-  opts: { k?: number; target?: Band; minLookalikes?: number; maxTests?: number } = {},
+  opts: { k?: number; target?: Band; minLookalikes?: number; maxTests?: number; prior?: number } = {},
 ): BacktestRow[] {
   const target = opts.target ?? "wiped";
   const k = opts.k ?? 60;
@@ -38,7 +38,9 @@ export function backtest(
     let bb = 0;
     for (const p of te) {
       const list = findLookalikes(p.features, cp, tr, { k, scale });
-      const pred = list.filter((l) => l.precedent.band === target).length / list.length;
+      // `prior` pseudo-tokens at the base rate pull small or odd samples back toward it.
+      const m = opts.prior ?? 0;
+      const pred = (list.filter((l) => l.precedent.band === target).length + m * base) / (list.length + m);
       const y = p.band === target ? 1 : 0;
       bl += (pred - y) ** 2;
       bb += (base - y) ** 2;
