@@ -6,6 +6,9 @@ import type { LookalikeOut, PrecedentBody } from "../../src/api/precedent.ts";
 import { HandArrow, Icon, Mark, Wordmark, type IconName } from "./Icons.tsx";
 import { money, shortAddress, worstFirst, type MarkState } from "../lib/words.ts";
 import { navigate } from "../lib/router.ts";
+import counts from "../example/counts.json";
+
+export const COUNTS = counts as { at1h: number; pools: number };
 import { agePhrase } from "../../src/engine/summary.ts";
 
 /** CoinGecko's dex ids, as people write them. Unknown ids are shown as given. */
@@ -194,7 +197,7 @@ export function LoadingForecast() {
       <div class="stack" style="gap:var(--s-2)">
         <h2 id="ld-h" class="t-small">Forecast for the next 2 days</h2>
         <p class="t-forecast" style="color:var(--line)" aria-hidden="true">--%</p>
-        <p class="t-body" role="status">Looking through {"24,207"} past Solana tokens for the 60 that looked most like this one. This takes about 5 seconds.</p>
+        <p class="t-body" role="status">Looking through {COUNTS.pools.toLocaleString("en-US")} past Solana tokens for the 60 that looked most like this one. This takes about 5 seconds.</p>
       </div>
       <div class="forecast-grid">
         <div class="token-grid" aria-hidden="true">
@@ -238,7 +241,7 @@ export function How({ lookalikes, name }: { lookalikes: LookalikeOut[]; name: st
         <HandArrow />
         <figure class="how-step">
           <div class="how-art"><MiniGrid states={sorted.map(() => "held")} label="60 past tokens, as they looked at 1 hour old" /></div>
-          <figcaption><span class="t-strong">We find its 60 closest lookalikes</span> among 24,207 past Solana tokens, at the same age. Back then, all of them looked fine.</figcaption>
+          <figcaption><span class="t-strong">We find its 60 closest lookalikes</span> among {COUNTS.at1h.toLocaleString("en-US")} past Solana tokens, at the same age. Back then, all of them looked fine.</figcaption>
         </figure>
         <HandArrow />
         <figure class="how-step">

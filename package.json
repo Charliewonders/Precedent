@@ -11,6 +11,7 @@
     "api": "node --experimental-strip-types --env-file-if-exists=.env scripts/dev-server.ts",
     "backfill": "node --experimental-strip-types --env-file-if-exists=.env scripts/backfill.ts",
     "backtest": "node --experimental-strip-types scripts/backtest.ts",
+    "hero": "node --experimental-strip-types scripts/hero.ts",
     "sample": "node --experimental-strip-types --env-file-if-exists=.env scripts/sample.ts",
     "readability": "node --experimental-strip-types scripts/readability.ts",
     "sample:detail": "node --experimental-strip-types --env-file-if-exists=.env scripts/sample-detail.ts",

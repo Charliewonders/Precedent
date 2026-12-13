@@ -7,7 +7,7 @@ import type { PrecedentBody } from "../src/api/precedent.ts";
 import { agePhrase } from "../src/engine/summary.ts";
 import { Forecast } from "./components/Forecast.tsx";
 import { Mark } from "./components/Icons.tsx";
-import { BASE58, CheckSummary, Checks, Confidence, Footer, How, LoadingForecast, Nav, Notice, Search, TokenHeader } from "./components/Parts.tsx";
+import { BASE58, COUNTS, CheckSummary, Checks, Confidence, Footer, How, LoadingForecast, Nav, Notice, Search, TokenHeader } from "./components/Parts.tsx";
 import { Recent } from "./components/Lists.tsx";
 import { WalletPage } from "./components/Wallet.tsx";
 import { addRecent } from "./lib/recent.ts";
@@ -41,7 +41,7 @@ function Home() {
             {tokens.map((t, i) => <li class="mark" style={`--i:${i}`} key={i}><Mark state={t.band} /></li>)}
           </ul>
           <figcaption class="t-body">
-            100 real Solana tokens, picked evenly from the 24,207 we checked at 1 hour old. <span class="t-strong">2 days later, {wiped} were wiped out.</span>
+            100 real Solana tokens, picked evenly from the {COUNTS.at1h.toLocaleString("en-US")} we checked at 1 hour old. <span class="t-strong">2 days later, {wiped} were wiped out.</span>
           </figcaption>
         </figure>
       </section>

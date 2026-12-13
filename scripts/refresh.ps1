@@ -16,4 +16,6 @@ cmd /c "npm run backfill >> data\refresh.log 2>&1"
 if ($LASTEXITCODE -ne 0) { Write-Log "refresh FAILED: backfill exited with $LASTEXITCODE"; exit 1 }
 cmd /c "npm run corpus >> data\refresh.log 2>&1"
 if ($LASTEXITCODE -ne 0) { Write-Log "refresh FAILED: corpus exited with $LASTEXITCODE"; exit 1 }
+cmd /c "npm run hero >> data\refresh.log 2>&1"
+if ($LASTEXITCODE -ne 0) { Write-Log "refresh FAILED: hero exited with $LASTEXITCODE"; exit 1 }
 Write-Log "refresh done"
