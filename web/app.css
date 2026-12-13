@@ -39,7 +39,7 @@ main.page { display: grid; gap: var(--s-6); padding-bottom: var(--s-6); }
   color: var(--ink);
   text-decoration: none;
 }
-.row:hover { border-color: var(--ink); }
+@media (hover: hover) { .row:hover { border-color: var(--ink); } }
 .row-mark { display: grid; place-items: center; }
 .row-mark svg { width: 20px; height: 20px; }
 .row-text { display: grid; gap: var(--s-1); min-width: 0; }

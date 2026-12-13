@@ -98,7 +98,7 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
       <p class="t-body">
         We found the {items.length} Solana tokens that looked most like this one at {ageWords} old. Within 2 days,{" "}
         <span class="t-strong">{n(top.band)} {top.band === "wiped" ? "were wiped out" : BAND_LABEL[top.band]}</span>
-        {stoppedWords(verdict.stopped, top.band, n(top.band))}. Tap any of them.
+        {stoppedWords(verdict.stopped, top.band, n(top.band))}. Select any of them to see how it went.
       </p>
       {verdict.nudge && <p class="t-small">{verdict.nudge}</p>}
       <div class="forecast-grid" style={`--rows:${verdict.nudge ? 5 : 4}`}>

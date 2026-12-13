@@ -135,7 +135,7 @@ export function CheckSummary({ checks }: { checks: Check[] }) {
   return (
     <a class="status check-sum" data-level={lv} href="#ck-h">
       <Icon name={lv} label={LEVEL_WORD[lv]} />
-      <span><span class="t-strong">Safety checks: {parts.join(", ")}.</span> See them</span>
+      <span><span class="t-strong">Safety checks: {parts.join(", ")}.</span> See the checks</span>
     </a>
   );
 }

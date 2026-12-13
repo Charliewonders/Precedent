@@ -73,7 +73,7 @@ export async function handleWallet(rawAddress: string | null, rawCluster: string
       }
     }
   } catch {
-    return { status: 502, body: { error: "upstream", message: `Solana ${cluster} did not answer. Please try again in a minute.` } };
+    return { status: 502, body: { error: "upstream", message: `Solana ${cluster} did not answer. Try again in a minute.` } };
   }
   const all = parseHoldings(results);
   return { status: 200, body: { address, cluster, holdings: all.slice(0, MAX_TOKENS), more: Math.max(0, all.length - MAX_TOKENS) } };

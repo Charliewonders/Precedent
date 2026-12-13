@@ -54,6 +54,23 @@ function Home() {
 function Result({ body, savedAt }: { body: PrecedentBody; savedAt?: string }) {
   const v = body.verdict;
   useEffect(() => { document.title = `${body.token.name}: Precedent`; }, [body]);
+  const hasForecast = !!v && v.confidence !== "none";
+  const notices = (
+    <>
+      {body.issuer && (
+        <Notice level="unknown" icon="info" head={`${body.issuer.coin} is a regulated stablecoin from ${body.issuer.issuer}`}>
+          <p>{body.issuer.issuer} can create new coins and freeze accounts. That is how regulated stablecoins work, not a sign of a scam, so those checks are marked "take care" instead of red.</p>
+        </Notice>
+      )}
+      {body.pool && body.pool.liquidityUsd < 100 && (
+        <Notice level="danger" icon="danger" head="Its main pool is almost empty">
+          <p>There is less than $100 in it, so there is almost nobody to sell to.{hasForecast ? " The forecast below shows what happened to tokens like it." : ""}</p>
+        </Notice>
+      )}
+      {v && v.confidence === "none" && <Notice level="unknown" icon="unknown" head={v.headline}><p>{v.detail}</p></Notice>}
+      {!v && body.note && <Notice level="unknown" icon="info" head={body.pool ? "Too old to compare" : "Nothing to compare yet"}><p>{body.note}</p></Notice>}
+    </>
+  );
   return (
     <main class="page">
       <Search initial={body.token.address} />
@@ -63,28 +80,25 @@ function Result({ body, savedAt }: { body: PrecedentBody; savedAt?: string }) {
         </Notice>
       )}
       <TokenHeader body={body} />
-      {body.issuer && (
-        <Notice level="unknown" icon="info" head={`${body.issuer.coin} is a regulated stablecoin from ${body.issuer.issuer}`}>
-          <p>{body.issuer.issuer} can create new coins and freeze accounts. That is how regulated stablecoins work, not a sign of a scam, so those checks are marked "take care" instead of red.</p>
-        </Notice>
-      )}
-      {body.pool && body.pool.liquidityUsd < 100 && (
-        <Notice level="danger" icon="danger" head="Its main pool is almost empty">
-          <p>There is less than $100 in it, so there is almost nobody to sell to. The forecast below shows what happened to tokens like it.</p>
-        </Notice>
-      )}
-      {v && v.confidence !== "none" && <Forecast verdict={v} ageWords={agePhrase(v.checkpointH)} />}
-      {v && v.confidence === "none" && (
-        <Notice level="unknown" icon="unknown" head={v.headline}><p>{v.detail}</p></Notice>
-      )}
-      {!v && body.note && <Notice level="unknown" icon="info" head={body.pool ? "Too old to compare" : "Nothing to compare yet"}><p>{body.note}</p></Notice>}
-      <div class="result">
-        <div class="stack" style="gap:var(--s-5)">
-          <CheckSummary checks={body.checks} />
-          {v && <Confidence verdict={v} />}
+      {hasForecast ? (
+        <>
+          {notices}
+          <Forecast verdict={v!} ageWords={agePhrase(v!.checkpointH)} />
+          <div class="result">
+            <div class="stack" style="gap:var(--s-5)">
+              <CheckSummary checks={body.checks} />
+              <Confidence verdict={v!} />
+            </div>
+            <Checks checks={body.checks} />
+          </div>
+        </>
+      ) : (
+        /* No forecast: the notices fill the left column and the checks sit beside them, so no side is left empty. */
+        <div class="result">
+          <div class="stack" style="gap:var(--s-5)">{notices}</div>
+          <Checks checks={body.checks} />
         </div>
-        <Checks checks={body.checks} />
-      </div>
+      )}
     </main>
   );
 }
@@ -118,7 +132,7 @@ function Live({ token }: { token: string }) {
           });
           return setLoad({ state: "done", body });
         }
-        setLoad({ state: "error", message: j?.message ?? "Precedent could not check this token just now. Please try again in a minute.", retry: r.status >= 500, token: typeof j?.token === "string" ? j.token : undefined });
+        setLoad({ state: "error", message: j?.message ?? "Precedent could not check this token just now. Try again in a minute.", retry: r.status >= 500, token: typeof j?.token === "string" ? j.token : undefined });
       })
       .catch((e) => {
         if (e.name !== "AbortError") setLoad({ state: "error", message: "Your connection dropped before the forecast arrived. Check your internet and try again.", retry: true });

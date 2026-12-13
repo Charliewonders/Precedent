@@ -111,8 +111,10 @@ a {
   min-height: var(--target);
   padding: 0 var(--s-2);
 }
+@media (hover: hover) {
 .nav-link:hover {
   text-decoration-thickness: 2px;
+}
 }
 
 /* Search form */
@@ -143,8 +145,10 @@ a {
 .input::placeholder {
   color: var(--muted);
 }
+@media (hover: hover) {
 .input:hover {
   border-color: var(--ink);
+}
 }
 .input:focus-visible {
   outline-offset: 1px;
@@ -186,9 +190,11 @@ a {
   cursor: pointer;
   text-decoration: none;
 }
+@media (hover: hover) {
 .button:hover {
   background: var(--muted);
   border-color: var(--muted);
+}
 }
 .button:active {
   transform: translateY(1px);
@@ -212,9 +218,11 @@ a {
   background: transparent;
   border-color: var(--ink);
 }
+@media (hover: hover) {
 .button.is-quiet:hover {
   color: var(--card);
   background: var(--ink);
+}
 }
 
 /* Icons */
@@ -455,8 +463,10 @@ a {
   align-items: center;
   text-decoration: none;
 }
+@media (hover: hover) {
 .check-sum:hover .t-strong {
   text-decoration: underline;
+}
 }
 
 /* v2 forecast: 60 real tokens you can open, and a 2-day replay */
@@ -498,8 +508,10 @@ a {
   border-radius: var(--radius);
   cursor: pointer;
 }
+@media (hover: hover) {
 .tok:hover {
   border-color: var(--line);
+}
 }
 .tok[aria-pressed="true"] {
   border-color: var(--ink);

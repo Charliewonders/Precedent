@@ -16,6 +16,8 @@ export function navigate(path: string) {
   if (path !== location.pathname) history.pushState(null, "", path);
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo(0, 0);
+  // Move focus to the new view so keyboard and screen-reader users start at its top.
+  requestAnimationFrame(() => document.getElementById("main-content")?.focus({ preventScroll: true }));
 }
 
 export function useRoute(): Route {

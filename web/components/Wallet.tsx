@@ -60,7 +60,7 @@ export function WalletPage() {
     (async () => {
       const r = await fetch(`/api/wallet?address=${encodeURIComponent(address)}&cluster=${cluster}`, { signal: ctl.signal });
       const j = await r.json().catch(() => null);
-      if (!r.ok || !j) return setScan({ state: "error", address, cluster, message: j?.message ?? "The wallet could not be read just now. Please try again in a minute." });
+      if (!r.ok || !j) return setScan({ state: "error", address, cluster, message: j?.message ?? "The wallet could not be read just now. Try again in a minute." });
       const body = j as WalletBody;
       const rows: Row[] = body.holdings.map((h) => ({
         address: h.mint,
@@ -73,7 +73,7 @@ export function WalletPage() {
       setScan({ state: "done", body, rows: [...rows], checking: rows.length });
       // One token at a time, so a wallet scan never floods CoinGecko.
       for (let i = 0; i < rows.length; i++) {
-        let line = "Could not check this one. Tap to try.";
+        let line = "Could not check this one. Select it to try again.";
         let band: MarkState | null = null;
         let name = rows[i]!.name;
         try {
@@ -192,7 +192,7 @@ export function WalletPage() {
             <h2 id="held-h" class="t-head">
               {scan.body.holdings.length ? `${(scan.body.holdings.length + scan.body.more).toLocaleString("en-US")} tokens in ${shortAddress(scan.body.address)} on ${scan.body.cluster}` : `No tokens in this wallet on ${scan.body.cluster} yet`}
             </h2>
-            {scan.checking > 0 && <p class="t-small">Checking {scan.checking} more, one at a time...</p>}
+            {scan.checking > 0 && <p class="t-small">Checking {scan.checking} more, one at a time…</p>}
             {scan.body.more > 0 && <p class="t-small">Showing the first {scan.body.holdings.length}. Paste any other token on the start page to check it.</p>}
             {scan.rows.length > 0 && <TokenRows rows={scan.rows} label="Tokens in this wallet" />}
           </section>

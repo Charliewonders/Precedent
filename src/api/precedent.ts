@@ -120,7 +120,7 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
     if (status === 404) {
       return { status: 404, body: { error: "not_found", message: "CoinGecko has no trades for this token on Solana." } };
     }
-    return { status: 502, body: { error: "upstream", message: "CoinGecko did not answer. Please try again in a minute." } };
+    return { status: 502, body: { error: "upstream", message: "CoinGecko did not answer. Try again in a minute." } };
   }
 
   const main = poolsR.status === "fulfilled" ? mainPool(poolsR.value, token, now) : null;
@@ -143,7 +143,7 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
   } else {
     const age = main.ageH;
     if (age > MAX_AGE_H) {
-      note = `Precedent compares tokens in their first ${agePhrase(MAX_AGE_H)}, when most tokens fail. This one is ${agePhrase(age)} old, so the checks below matter more than lookalikes.`;
+      note = `Precedent compares tokens in their first ${agePhrase(MAX_AGE_H)}, when most tokens fail. This one is ${agePhrase(age)} old, so the safety checks matter more than lookalikes.`;
     } else {
       let candles: ReturnType<typeof cleanCandles> = [];
       try {
