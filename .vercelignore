@@ -6,3 +6,4 @@ data/*
 docs/reports
 node_modules
 dist
+mirror

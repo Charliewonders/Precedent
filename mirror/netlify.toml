@@ -1,0 +1,10 @@
+# Mirror address for networks that block vercel.app (some ISPs block Vercel's IPs).
+# Netlify fetches every request from the Vercel deployment and passes it back unchanged.
+[build]
+  publish = "public"
+
+[[redirects]]
+  from = "/*"
+  to = "https://precedent-xi-ten.vercel.app/:splat"
+  status = 200
+  force = true
