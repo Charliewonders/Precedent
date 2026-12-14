@@ -87,6 +87,8 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
   const playLabel = playing ? "Pause" : finished ? "Replay again" : hour < END ? "Keep playing" : "Replay the 2 days";
   const l = items[open]!;
   const n = (b: string) => items.filter((x) => x.band === b).length;
+  // Counted here from the lookalikes, so saved examples and older answers read the same way.
+  const stoppedWiped = items.filter((x) => x.band === "wiped" && (x.lastTradeH ?? END) < END - 1).length;
 
   return (
     <section class="forecast forecast-v2" aria-labelledby="fc-h">
@@ -98,7 +100,7 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
       <p class="t-body">
         We found the {items.length} Solana tokens that looked most like this one at {ageWords} old. Within 2 days,{" "}
         <span class="t-strong">{n(top.band)} {top.band === "wiped" ? "were wiped out" : BAND_LABEL[top.band]}</span>
-        {stoppedWords(verdict.stopped, top.band, n(top.band))}. Select any of them to see how it went.
+        {stoppedWords(stoppedWiped, top.band, n(top.band))}. Select any of them to see how it went.
       </p>
       {verdict.nudge && <p class="t-small">{verdict.nudge}</p>}
       <div class="forecast-grid" style={`--rows:${verdict.nudge ? 5 : 4}`}>
@@ -171,9 +173,12 @@ export function Forecast({ verdict, ageWords }: { verdict: Verdict; ageWords: st
   );
 }
 
-/** "and 55 stopped trading", or "and every one of them" when the stopped ones are the wiped ones. */
+/**
+ * The wiped-out lookalikes that stopped trading: ", and 53 of them", or "every one" when all of them did.
+ * When the forecast is not "wiped out", they are a separate group, so the sentence calls them "others".
+ */
 function stoppedWords(stopped: number, top: string, topCount: number): string {
   if (!stopped) return "";
-  if (top === "wiped" && stopped <= topCount) return `, and ${stopped === topCount ? "every one" : stopped} of them stopped trading completely`;
-  return ` and ${stopped} stopped trading completely`;
+  if (top === "wiped") return `, and ${stopped === topCount ? "every one" : stopped} of them stopped trading completely`;
+  return ` and ${stopped} others stopped trading completely`;
 }

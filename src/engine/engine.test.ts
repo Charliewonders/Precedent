@@ -208,6 +208,29 @@ test("counts lookalikes that stopped trading and says so", () => {
   assert.match(s.detail, /Within 2 days, 56 were wiped out, and 55 of them stopped trading completely./);
 });
 
+test("never says more stopped trading than were wiped out", () => {
+  // Like Snowloop at 6 hours: many tokens that kept their value went quiet near the end of the window.
+  const list = Array.from({ length: 60 }, (_, i) => {
+    const b: Band = i < 25 ? "wiped" : i < 45 ? "lost" : "held";
+    const quiet = (i < 25 && i < 10) || (i >= 25 && i < 40);
+    return { precedent: { ...prec(`p${i}`, b), lastTradeH: quiet ? 40 : 48 }, distance: 0.5 };
+  });
+  const s = summarize(list, 6);
+  assert.equal(s.stopped, 10);
+  assert.match(s.detail, /Within 2 days, 25 were wiped out, and 10 of them stopped trading completely\./);
+});
+
+test("calls the stopped tokens others when the forecast is not wiped out", () => {
+  const list = Array.from({ length: 60 }, (_, i) => {
+    const b: Band = i < 30 ? "held" : i < 50 ? "wiped" : "lost";
+    const quiet = (i >= 30 && i < 38) || i >= 55;
+    return { precedent: { ...prec(`p${i}`, b), lastTradeH: quiet ? 5 : 48 }, distance: 0.5 };
+  });
+  const s = summarize(list, 6);
+  assert.equal(s.stopped, 8);
+  assert.match(s.detail, /30 roughly held and 8 others stopped trading completely\./);
+});
+
 test("replay ends on the final band and shows stopped tokens in between", () => {
   // Up 40% in the first hour, last trade at 0.5 h, final band wiped (abandoned).
   const ratio = [1, ...Array(48).fill(1.4)];

@@ -54,7 +54,7 @@ export interface Summary {
   detail: string;
   /** Plain note shown when blending in the usual rate moved the number noticeably. */
   nudge?: string;
-  /** Lookalikes that stopped trading for good before the end of the window. */
+  /** Wiped-out lookalikes that had stopped trading for good before the end of the window. */
   stopped: number;
   examples: Lookalike[];
 }
@@ -132,13 +132,17 @@ export function summarize(list: Lookalike[], checkpointH: number, base?: BaseRat
   const confidenceWhy = count < GOOD_LOOKALIKES ? "few" : loose ? "far" : undefined;
 
   const headline = `${pct(top.share)} ${CHANCE[top.band]}`;
-  const stopped = list.filter((l) => l.precedent.lastTradeH !== undefined && l.precedent.lastTradeH < l.precedent.horizonH - 1).length;
+  // Only wiped-out lookalikes count: a token that went quiet for an hour or two but kept its price is
+  // not "stopped completely", and counting it made this number larger than the wiped-out count.
+  const stopped = list.filter(
+    (l) => l.precedent.band === "wiped" && l.precedent.lastTradeH !== undefined && l.precedent.lastTradeH < l.precedent.horizonH - 1,
+  ).length;
   const what = top.band === "wiped" ? "were wiped out" : BAND_WORDS[top.band].split(" (")[0];
   const moonLine =
     moon.count === 0
       ? "None went up 5 times or more."
       : `${moon.count} of ${count} went up 5 times or more.`;
-  const detail = `We found the ${count} Solana tokens that looked most like this one at ${agePhrase(checkpointH)} old. Within ${horizonPhrase(horizonH)}, ${top.count} ${what}${stopped ? (top.band === "wiped" && stopped <= top.count ? `, and ${stopped === top.count ? "every one" : stopped} of them stopped trading completely` : ` and ${stopped} stopped trading completely`) : ""}. ${moonLine}`;
+  const detail = `We found the ${count} Solana tokens that looked most like this one at ${agePhrase(checkpointH)} old. Within ${horizonPhrase(horizonH)}, ${top.count} ${what}${stopped ? (top.band === "wiped" ? `, and ${stopped === top.count ? "every one" : stopped} of them stopped trading completely` : ` and ${stopped} others stopped trading completely`) : ""}. ${moonLine}`;
 
   const raw = top.count / count;
   const nudge =
