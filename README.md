@@ -20,11 +20,29 @@ Built for the Long Tail hackathon (CoinGecko API on Solana), Consumer Apps track
 ![Safety checks read from CoinGecko and the Solana blockchain](docs/screenshots/4-safety-checks.png)
 
 ## Run it
-Node 22.6 or later (TypeScript runs natively).
+The fastest way to try Precedent is the live site above. To run it yourself you need Node 22.6 or later (TypeScript runs natively).
 
+### Quick start
 ```
+git clone https://github.com/Charliewonders/Precedent.git
+cd Precedent
 npm install
-npm test          # engine and client tests
+npm test          # engine and client tests, no network needed
+npm run dev       # open http://localhost:5173/example
+```
+`npm run dev` alone shows the saved Elsa example: the forecast, the replay and the safety checks, with no API key and no data download.
+
+To check any token locally, add a small set of past tokens to compare against, then run the API next to the app:
+```
+npm run seed      # about 15 minutes on CoinGecko's free endpoint, under a minute with an API key
+npm run api       # in a second terminal: http://localhost:8787
+npm run dev       # open http://localhost:5173 and paste a Solana token address
+```
+`npm run seed` reads the 120 public pool addresses in `data/seed-pools.txt`, fetches each pool's first 3 days of prices from CoinGecko, and builds `data/corpus.json`. Prices are fetched on your machine rather than committed to the repo, because CoinGecko's API terms limit storing and sharing its data. With 120 tokens instead of the 45,000+ behind the live site, local forecasts find fewer lookalikes and often show low confidence, so use the live site to judge accuracy. Forecasts cover tokens in their first 36 hours; older tokens get the safety checks only.
+
+### All commands
+```
+npm run seed      # small local dataset for a fresh clone (skips if data already exists)
 npm run collect   # start logging new Solana pools (Ctrl+C to stop)
 npm run corpus    # pack the price histories into data/corpus.json (needed by the API)
 npm run api       # local API: http://localhost:8787/api/precedent?token=<mint>
@@ -37,7 +55,7 @@ npm run refresh   # daily refresh: new pools, their price history, then the corp
 ### Daily refresh
 `npm run refresh` (scripts/refresh.ps1) lists new Solana pools, reads the price history of those old enough to have an outcome, and repacks `data/corpus.json`. It logs to `data/refresh.log` and resumes if stopped. A Windows task named "Precedent daily refresh" runs it at 03:00 each day on this computer (and later if the computer was off). It reads 10% of new pools, about 9,000 CoinGecko calls a day. To stop it: open Task Scheduler, find "Precedent daily refresh", and choose Disable.
 
-The web app is Vite and Preact (about 20 KB of gzipped script). On Vercel, `api/precedent.ts` serves the API and `vercel.json` sends every other path to the app. `data/corpus.json` is built from CoinGecko data, so it is uploaded at deploy time and never committed.
+The web app is Vite and Preact (about 20 KB of gzipped script). On Vercel, `api/precedent.ts` serves the API and `vercel.json` sends every other path to the app. `data/corpus.json` is built from CoinGecko data, so it is uploaded at deploy time and never committed; a fresh clone builds its own with `npm run seed`.
 
 Copy `.env.example` to `.env` and paste your CoinGecko API key there to use the paid API. Without a key the collector uses CoinGecko's free public on-chain endpoint.
 

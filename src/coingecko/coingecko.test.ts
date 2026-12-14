@@ -53,6 +53,15 @@ test("uses the paid endpoint with the key as a header only", async () => {
   assert.ok(!calls[0]!.url.includes("test-key"));
 });
 
+test("reads older price bars with before_timestamp", async () => {
+  const { f, calls } = fakeFetch([{ status: 200 }, { status: 200 }]);
+  const { c } = client(f, "k");
+  await c.ohlcv("P");
+  await c.ohlcv("P", 1796523290.7);
+  assert.ok(!calls[0]!.url.includes("before_timestamp"));
+  assert.ok(calls[1]!.url.endsWith("&before_timestamp=1796523290"));
+});
+
 test("backs off on 429 and network errors, honouring retry-after", async () => {
   const { f } = fakeFetch([{ status: 429, retryAfter: "30" }, new Error("reset"), { status: 200, body: { ok: 1 } }]);
   const { c, sleeps } = client(f);

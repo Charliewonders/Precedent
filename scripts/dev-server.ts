@@ -32,6 +32,7 @@ function reload() {
       ? buildCorpus(readFileSync(FILE, "utf8").split("\n"))
       : [];
   console.log(`corpus: ${corpus.length} precedents`, corpusStats(corpus));
+  if (corpus.length === 0) console.log("No data yet, so live checks have nothing to compare with. Run npm run seed first.");
 }
 reload();
 setInterval(reload, 5 * 60_000).unref();
