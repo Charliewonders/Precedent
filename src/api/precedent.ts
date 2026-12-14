@@ -93,6 +93,14 @@ export function mainPool(
   return { pool: pools[0]!, ageH: Math.max(0, (now - first) / 3_600_000) };
 }
 
+/** True when CoinGecko lists pools for this token, but only with it as the quote side (USDC, SOL and the like). */
+export function onlyQuoteSide(body: unknown, token: string): boolean {
+  const data = obj(body).data;
+  const items = Array.isArray(data) ? data : [];
+  const id = (side: string, it: unknown) => String(obj(obj(obj(obj(it).relationships)[side]).data).id ?? "").replace(/^solana_/, "");
+  return items.some((it) => id("quote_token", it) === token) && !items.some((it) => id("base_token", it) === token);
+}
+
 export async function handlePrecedent(rawToken: string | null, deps: Deps): Promise<ApiResult> {
   const token = (rawToken ?? "").trim();
   if (!isAddress(token)) {
@@ -139,7 +147,9 @@ export async function handlePrecedent(rawToken: string | null, deps: Deps): Prom
   let note: string | null = null;
 
   if (!main || !pool) {
-    note = "This token has no trading pool on CoinGecko yet, so there is nothing to compare.";
+    note = poolsR.status === "fulfilled" && onlyQuoteSide(poolsR.value, token)
+      ? "On CoinGecko this token is only traded as the price of other tokens (like SOL / USDC), never as the token being bought, so there is nothing to compare."
+      : "This token has no trading pool on CoinGecko yet, so there is nothing to compare.";
   } else {
     const age = main.ageH;
     if (age > MAX_AGE_H) {

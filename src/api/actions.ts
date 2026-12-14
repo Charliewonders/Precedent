@@ -126,7 +126,7 @@ export function cardSvg(q: URLSearchParams): string {
 
 /** The API's note talks about "the checks below"; a Blink has no "below". */
 function blinkNote(body: PrecedentBody): string {
-  if (!body.pool) return "It has no trading pool on CoinGecko yet, so there is nothing to compare.";
+  if (!body.pool) return body.note ?? "It has no trading pool on CoinGecko yet, so there is nothing to compare.";
   if (body.pool.ageH > MAX_AGE_H) return `Precedent compares new tokens in their first ${agePhrase(MAX_AGE_H)}. This one is ${agePhrase(body.pool.ageH)} old.`;
   return "It has not traded enough yet to compare. Try again in a few minutes.";
 }

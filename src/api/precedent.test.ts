@@ -95,6 +95,19 @@ test("no pool for the token gives a note, not a crash", async () => {
   assert.match(r.body.note!, /no trading pool/);
 });
 
+test("a token only traded as the quote side (like USDC) is not called poolless", async () => {
+  const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const quoteOnly = {
+    data: [{ ...first, relationships: { ...first.relationships, quote_token: { data: { id: `solana_${usdc}` } } } }],
+  };
+  const r = await handlePrecedent(usdc, deps({ tokenPools: async () => quoteOnly }));
+  assert.equal(r.status, 200);
+  if (r.status !== 200) return;
+  assert.equal(r.body.pool, null);
+  assert.match(r.body.note!, /only traded as the price of other tokens/);
+  assert.doesNotMatch(r.body.note!, /no trading pool/);
+});
+
 test("main pool ignores pools where the token is only the quote side", () => {
   assert.equal(mainPool(pools, "So11111111111111111111111111111111111111112", CREATED + H), null);
   assert.equal(mainPool(pools, TOKEN, CREATED + H)!.ageH, 1);
